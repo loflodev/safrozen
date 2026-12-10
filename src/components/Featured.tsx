@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { byId } from '../shop/catalog'
 import { useCart } from '../shop/cart'
-import { phone, useAdded } from '../shop/phone'
+import { phone } from '../shop/phone'
 import { formatPrice } from '../shop/format'
-import { ArrowRightIcon, CheckIcon } from './icons'
+import { ArrowRightIcon } from './icons'
 import { PRODUCTS } from './products'
 import { useReveal } from './reveal'
 import './Featured.css'
@@ -50,7 +50,7 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
   const rowRef = useRef<HTMLLIElement>(null)
   useReveal(rowRef)
   const cart = useCart()
-  const { added, flash } = useAdded()
+  const navigate = useNavigate()
   const product = byId(item.id)!
 
   return (
@@ -93,14 +93,14 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
           <button
             type="button"
             className="btn-chip"
-            data-added={added || undefined}
             onClick={() => {
               cart.add(product.id)
-              if (phone()) flash()
+              // Phones go on to the cart, like the product page (§18).
+              if (phone()) navigate('/panier')
             }}
           >
-            {added ? 'Ajouté' : 'Ajouter au panier'}
-            {added ? <CheckIcon /> : <ArrowRightIcon />}
+            Ajouter au panier
+            <ArrowRightIcon />
           </button>
         </div>
       </div>

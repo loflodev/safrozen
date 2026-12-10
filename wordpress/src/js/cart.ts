@@ -262,15 +262,26 @@ export function initCart() {
     const add = target.closest<HTMLAnchorElement>('[data-add-to-cart]')
     if (add) {
       e.preventDefault()
-      add.setAttribute('aria-disabled', 'true')
+      if (add.getAttribute('aria-disabled') === 'true') return
+      // On phones a button that names the cart (the home's best sellers) goes on to it, like the
+      // product page; the others (shop cards) confirm on themselves, so browsing can go on.
+      const toCart = phone() && !!add.dataset.cartUrl
+      if (toCart) setBusy(add, true, 'Ajout en cours…')
+      else add.setAttribute('aria-disabled', 'true')
       api('cart/add-item', { id: Number(add.dataset.addToCart), quantity: 1 })
         .then((next) => {
           setCart(next)
-          if (phone()) confirmAdded(add, add.dataset.productName ?? '')
+          if (toCart) window.location.assign(add.dataset.cartUrl!)
+          else if (phone()) confirmAdded(add, add.dataset.productName ?? '')
           else toast(`${add.dataset.productName} ajouté au panier`)
         })
-        .catch((err: Error) => toast(err.message))
-        .finally(() => add.removeAttribute('aria-disabled'))
+        .catch((err: Error) => {
+          if (toCart) setBusy(add, false)
+          toast(err.message)
+        })
+        .finally(() => {
+          if (!toCart) add.removeAttribute('aria-disabled')
+        })
       return
     }
 
@@ -326,6 +337,12 @@ export function initCart() {
         if (!toCart) button?.removeAttribute('aria-disabled')
       })
   })
+
+  // Back to a page after an add that went on to the cart (the browser may restore it as it
+  // was): no button is left busy.
+  window.addEventListener('pageshow', () =>
+    document.querySelectorAll<HTMLElement>('[data-add-to-cart][data-loading]').forEach((el) => setBusy(el, false)),
+  )
 
   let typeTimer = 0
   dialog?.addEventListener('input', (e) => {

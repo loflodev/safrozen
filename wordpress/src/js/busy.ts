@@ -9,9 +9,9 @@
 const SPINNER = '<span class="btn-spinner" aria-hidden="true"></span>'
 
 // The original markup of each busy button, put back when it is done.
-const idle = new WeakMap<HTMLButtonElement, string>()
+const idle = new WeakMap<HTMLElement, string>()
 
-function liveRegion(button: HTMLButtonElement) {
+function liveRegion(button: HTMLElement) {
   let live = button.nextElementSibling as HTMLElement | null
   if (!live?.matches('[data-busy-live]')) {
     live = document.createElement('p')
@@ -23,7 +23,7 @@ function liveRegion(button: HTMLButtonElement) {
   return live
 }
 
-export function setBusy(button: HTMLButtonElement, busy: boolean, label = button.dataset.busy ?? 'Envoi en cours…') {
+export function setBusy(button: HTMLElement, busy: boolean, label = button.dataset.busy ?? 'Envoi en cours…') {
   if (busy === button.hasAttribute('data-loading')) return
   const live = liveRegion(button)
   if (busy) {

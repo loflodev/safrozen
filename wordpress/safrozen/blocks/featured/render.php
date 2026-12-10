@@ -76,8 +76,8 @@ $products = array_filter(
 					<div class="featured__line featured__buy" style="--j: 3">
 						<p class="featured__price"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></p>
 						<?php if ( $product->is_purchasable() && $product->is_in_stock() ) : ?>
-							<?php // Adds without leaving the page (js/cart.ts); without JS, WooCommerce's own add-to-cart URL. ?>
-							<a class="btn-chip" href="<?php echo esc_url( $product->add_to_cart_url() ); ?>" rel="nofollow" data-add-to-cart="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>">
+							<?php // Adds without leaving the page (js/cart.ts), and on phones goes on to the cart (data-cart-url); without JS, WooCommerce's own add-to-cart URL. ?>
+							<a class="btn-chip" href="<?php echo esc_url( $product->add_to_cart_url() ); ?>" rel="nofollow" data-add-to-cart="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>" data-cart-url="<?php echo esc_url( wc_get_cart_url() ); ?>">
 								<?php esc_html_e( 'Ajouter au panier', 'safrozen' ); ?>
 								<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore ?>
 							</a>
