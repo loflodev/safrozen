@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAccount } from '../shop/account'
 import { useCart } from '../shop/cart'
@@ -77,6 +77,12 @@ export default function Navbar() {
   const onHome = pathname === '/'
   const cart = useCart()
   const cartCount = cart.totals().count
+  // The badge pops when the count goes up (an add); remounting it (key) replays the pop.
+  const lastCount = useRef(cartCount)
+  const bumped = cartCount > lastCount.current
+  useEffect(() => {
+    lastCount.current = cartCount
+  }, [cartCount])
   const { user } = useAccount()
   const to = (href: string) => {
     if (href === '/' && onHome) return '#accueil'
@@ -189,7 +195,11 @@ export default function Navbar() {
           }}
         >
           <CartIcon />
-          {cartCount > 0 && <span className="nav__badge">{cartCount}</span>}
+          {cartCount > 0 && (
+            <span className="nav__badge" key={cartCount} data-bump={bumped || undefined}>
+              {cartCount}
+            </span>
+          )}
         </Link>
 
         <button

@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { useCart } from '../../shop/cart'
+import { phone, useAdded } from '../../shop/phone'
 import { formatPrice } from '../../shop/format'
 import type { CatalogItem } from '../../shop/catalog'
-import { PlusIcon } from '../icons'
+import { CheckIcon, PlusIcon } from '../icons'
 import ProductArt from './ProductArt'
 import './ProductCard.css'
 
@@ -10,6 +11,7 @@ import './ProductCard.css'
 // price and a quick add. Out-of-stock items say so and can't be added.
 export default function ProductCard({ item, onAdded }: { item: CatalogItem; onAdded?: (item: CatalogItem) => void }) {
   const cart = useCart()
+  const { added, flash } = useAdded()
   const soldOut = item.stock === 0
   return (
     <article className="product-card">
@@ -30,12 +32,14 @@ export default function ProductCard({ item, onAdded }: { item: CatalogItem; onAd
               type="button"
               className="product-card__add"
               aria-label={`Ajouter ${item.name} au panier`}
+              data-added={added || undefined}
               onClick={() => {
                 cart.add(item.id)
                 onAdded?.(item)
+                if (phone()) flash()
               }}
             >
-              <PlusIcon />
+              {added ? <CheckIcon /> : <PlusIcon />}
             </button>
           )}
         </div>

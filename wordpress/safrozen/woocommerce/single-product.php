@@ -108,11 +108,11 @@ while ( have_posts() ) :
 			<?php if ( $sold_out ) : ?>
 				<p class="notice product__buy"><?php esc_html_e( 'Bientôt de retour. Cette boîte est en rupture de stock pour l’instant.', 'safrozen' ); ?></p>
 			<?php elseif ( $can_buy ) : ?>
-				<form class="product__buy" method="post" action="<?php echo esc_url( $product->get_permalink() ); ?>" data-add-form="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>">
+				<form class="product__buy" id="add-form-<?php echo (int) $id; ?>" method="post" action="<?php echo esc_url( $product->get_permalink() ); ?>" data-add-form="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>" data-cart-url="<?php echo esc_url( wc_get_cart_url() ); ?>">
 					<div class="stepper">
 						<button type="button" class="stepper__btn" data-step="-1" disabled aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product */ __( 'Retirer un, %s', 'safrozen' ), $name ) ); ?>"><?php echo safrozen_icon( 'minus' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 						<label class="visually-hidden" for="qty"><?php echo esc_html( sprintf( /* translators: %s: product */ __( 'Quantité, %s', 'safrozen' ), $name ) ); ?></label>
-						<input id="qty" class="stepper__input" type="number" name="quantity" inputmode="numeric" min="1" max="<?php echo (int) $max; ?>" value="1">
+						<input id="qty" class="stepper__input" type="number" name="quantity" inputmode="numeric" min="1" max="<?php echo (int) $max; ?>" value="1" autocomplete="off">
 						<button type="button" class="stepper__btn" data-step="1"<?php disabled( $max <= 1 ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product */ __( 'Ajouter un, %s', 'safrozen' ), $name ) ); ?>"><?php echo safrozen_icon( 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 					</div>
 					<button type="submit" class="btn-chip product__add" name="add-to-cart" value="<?php echo (int) $id; ?>">
@@ -220,13 +220,13 @@ while ( have_posts() ) :
 	<?php endif; ?>
 
 	<?php if ( $can_buy ) : ?>
-		<?php // The phones' buy bar (buy-bar.css): it repeats the add button once that has scrolled away, so screen readers skip it. ?>
-		<div class="buy-bar" data-buy-bar="product" data-show="false" aria-hidden="true">
+		<?php // The phones' buy bar (buy-bar.css): always there, it is the add button (it submits the form above, quantity included). ?>
+		<div class="buy-bar" data-buy-bar="product" role="region" aria-label="<?php esc_attr_e( 'Prix et ajout au panier', 'safrozen' ); ?>">
 			<span class="buy-bar__text">
 				<span class="buy-bar__label"><?php echo esc_html( $name ); ?></span>
 				<span class="price buy-bar__price" data-unit="<?php echo esc_attr( (string) wc_get_price_to_display( $product ) ); ?>"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></span>
 			</span>
-			<button type="button" class="btn-chip buy-bar__action" data-bar-add tabindex="-1"><?php esc_html_e( 'Ajouter', 'safrozen' ); ?></button>
+			<button type="submit" form="add-form-<?php echo (int) $id; ?>" class="btn-chip buy-bar__action"><?php esc_html_e( 'Ajouter au panier', 'safrozen' ); ?></button>
 		</div>
 	<?php endif; ?>
 </main>

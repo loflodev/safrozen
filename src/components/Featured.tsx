@@ -2,8 +2,9 @@ import { useRef } from 'react'
 import { Link } from 'react-router'
 import { byId } from '../shop/catalog'
 import { useCart } from '../shop/cart'
+import { phone, useAdded } from '../shop/phone'
 import { formatPrice } from '../shop/format'
-import { ArrowRightIcon } from './icons'
+import { ArrowRightIcon, CheckIcon } from './icons'
 import { PRODUCTS } from './products'
 import { useReveal } from './reveal'
 import './Featured.css'
@@ -49,6 +50,7 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
   const rowRef = useRef<HTMLLIElement>(null)
   useReveal(rowRef)
   const cart = useCart()
+  const { added, flash } = useAdded()
   const product = byId(item.id)!
 
   return (
@@ -88,9 +90,17 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
         </dl>
         <div className="featured__line featured__buy" style={{ '--j': 3 } as React.CSSProperties}>
           <p className="featured__price">{formatPrice(product.price)}</p>
-          <button type="button" className="btn-chip" onClick={() => cart.add(product.id)}>
-            Ajouter au panier
-            <ArrowRightIcon />
+          <button
+            type="button"
+            className="btn-chip"
+            data-added={added || undefined}
+            onClick={() => {
+              cart.add(product.id)
+              if (phone()) flash()
+            }}
+          >
+            {added ? 'Ajouté' : 'Ajouter au panier'}
+            {added ? <CheckIcon /> : <ArrowRightIcon />}
           </button>
         </div>
       </div>

@@ -1,10 +1,12 @@
 import '../css/product.css'
+import { setBusy } from './busy'
 import { initBuyBar } from './buyBar'
 import type { CartEvent } from './cart'
 import { initStepper } from './stepper'
 
-// Product page (Product.tsx): the quantity stepper, the phones' sticky add bar
-// (once the buy box has scrolled away) and the "n dans votre panier" line.
+// Product page (Product.tsx): the quantity stepper, the phones' buy bar (always
+// there; it's the add button, and on phones adding opens the cart, js/cart.ts)
+// and the "n dans votre panier" line.
 // Adding goes through js/cart.ts (form[data-add-form]).
 
 const money = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' })
@@ -21,16 +23,20 @@ if (stepper) {
   })
 }
 
+// Phones: the buy bar is the add button (it submits this form); the in-page one steps aside.
 if (form && bar) {
   initBuyBar(bar)
-  const button = bar.querySelector<HTMLButtonElement>('[data-bar-add]')
-  button?.addEventListener('click', () => form.requestSubmit())
-  new IntersectionObserver(([entry]) => {
-    const show = !entry.isIntersecting && entry.boundingClientRect.top < 0
-    bar.dataset.show = String(show)
-    bar.setAttribute('aria-hidden', String(!show))
-    button?.setAttribute('tabindex', show ? '0' : '-1')
-  }).observe(form)
+  form.dataset.bar = ''
+  // Coming back after an add (Back, or the page restored from the browser's cache): the bar's
+  // price follows the quantity actually in the field, and the button isn't left busy.
+  const input = form.querySelector<HTMLInputElement>('[name="quantity"]')
+  const sync = () => {
+    if (barPrice && unit && input) barPrice.textContent = money.format(unit * Math.max(1, Number(input.value) || 1))
+    const button = bar.querySelector<HTMLButtonElement>('.buy-bar__action')
+    if (button?.hasAttribute('data-loading')) setBusy(button, false)
+  }
+  sync()
+  window.addEventListener('pageshow', sync)
 }
 
 // The cart now holds n of this product.

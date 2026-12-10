@@ -1,3 +1,4 @@
+import { setBusy } from './busy'
 import { CONFIG } from './config'
 import { ICONS } from './icons'
 import { swipeClose } from './swipeClose'
@@ -7,7 +8,9 @@ import { swipeClose } from './swipeClose'
  * (/wc/store/v1/cart). The navbar chip opens the mini-cart drawer (a modal
  * <dialog>, so focus is trapped and Escape closes it natively); add-to-cart
  * links ([data-add-to-cart]) and the product page's form ([data-add-form])
- * add without leaving the page and show a toast.
+ * add without leaving the page and show a toast. On phones (CLAUDE.md §18) the
+ * product page goes on to the cart, and a quick add confirms on its own button:
+ * the toast is kept for errors there.
  * Without JS the chip is a link to the cart page and the add links use
  * WooCommerce's own ?add-to-cart= URLs.
  */
@@ -31,6 +34,8 @@ export type Cart = {
 }
 
 const SHOW_MS = 4000
+const ADDED_MS = 1500 // a phone's quick add says "Ajouté" on its button this long
+const phone = () => matchMedia('(max-width: 899px)').matches
 // Quantities typed in the stepper are sent once typing pauses.
 const TYPE_MS = 400
 
@@ -63,7 +68,12 @@ const dialog = document.querySelector<HTMLDialogElement>('.minicart')
 const inner = dialog?.querySelector<HTMLElement>('.minicart__inner')
 const toastRegion = document.querySelector<HTMLElement>('.toast-region')
 
+// The count the page was drawn with (the server's badge), so the first add can pop it too.
+let shownCount = Number(document.querySelector('[data-cart-open] .nav__badge')?.textContent ?? 0) || 0
 function paintBadge(count: number) {
+  // The badge pops when the count goes up (an add), so the eye finds the cart.
+  const grew = count > shownCount
+  shownCount = count
   document.querySelectorAll<HTMLAnchorElement>('[data-cart-open]').forEach((chip) => {
     chip.setAttribute('aria-label', `Panier, ${plural(count, 'article')}`)
     let badge = chip.querySelector('.nav__badge')
@@ -74,8 +84,31 @@ function paintBadge(count: number) {
         chip.append(badge)
       }
       badge.textContent = String(count)
+      if (grew) {
+        badge.removeAttribute('data-bump')
+        void (badge as HTMLElement).offsetWidth // restart the pop
+        badge.setAttribute('data-bump', '')
+      }
     } else badge?.remove()
   })
+}
+
+// A phone's quick add confirms on its own button for a moment (a check, "Ajouté" on a
+// text button), instead of a toast; a polite line says it for screen readers.
+const status = document.createElement('p')
+status.className = 'visually-hidden'
+status.setAttribute('aria-live', 'polite')
+document.body.append(status)
+function confirmAdded(button: HTMLElement, name: string) {
+  const idle = button.innerHTML
+  const hasText = !!button.textContent?.trim()
+  button.dataset.added = ''
+  button.innerHTML = hasText ? `Ajouté ${ICONS.check}` : ICONS.check
+  status.textContent = `${name} ajouté au panier`
+  window.setTimeout(() => {
+    button.innerHTML = idle
+    delete button.dataset.added
+  }, ADDED_MS)
 }
 
 // The product on its field panel, as ProductArt draws it on the shop pages.
@@ -233,7 +266,8 @@ export function initCart() {
       api('cart/add-item', { id: Number(add.dataset.addToCart), quantity: 1 })
         .then((next) => {
           setCart(next)
-          toast(`${add.dataset.productName} ajouté au panier`)
+          if (phone()) confirmAdded(add, add.dataset.productName ?? '')
+          else toast(`${add.dataset.productName} ajouté au panier`)
         })
         .catch((err: Error) => toast(err.message))
         .finally(() => add.removeAttribute('aria-disabled'))
@@ -270,17 +304,27 @@ export function initCart() {
     const form = (e.target as HTMLElement).closest<HTMLFormElement>('form[data-add-form]')
     if (!form) return
     e.preventDefault()
-    const button = form.querySelector<HTMLButtonElement>('[type="submit"]')
+    // The button pressed: the in-page one, or on phones the buy bar's (form="…").
+    const button = ((e as SubmitEvent).submitter ?? form.querySelector('[type="submit"]')) as HTMLButtonElement | null
     if (button?.getAttribute('aria-disabled') === 'true') return
     const quantity = Math.max(1, Number(form.querySelector<HTMLInputElement>('[name="quantity"]')?.value) || 1)
-    button?.setAttribute('aria-disabled', 'true')
+    // Phones go on to the cart: the button stays busy until the cart page opens.
+    const toCart = phone() && !!form.dataset.cartUrl
+    if (button && toCart) setBusy(button, true, 'Ajout en cours…')
+    else button?.setAttribute('aria-disabled', 'true')
     api('cart/add-item', { id: Number(form.dataset.addForm), quantity })
       .then((next) => {
         setCart(next)
-        toast(`${form.dataset.productName} ajouté au panier`)
+        if (toCart) window.location.assign(form.dataset.cartUrl!)
+        else toast(`${form.dataset.productName} ajouté au panier`)
       })
-      .catch((err: Error) => toast(err.message))
-      .finally(() => button?.removeAttribute('aria-disabled'))
+      .catch((err: Error) => {
+        if (button && toCart) setBusy(button, false)
+        toast(err.message)
+      })
+      .finally(() => {
+        if (!toCart) button?.removeAttribute('aria-disabled')
+      })
   })
 
   let typeTimer = 0

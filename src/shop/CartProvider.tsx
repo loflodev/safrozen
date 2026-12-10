@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { byId, COUPONS } from './catalog'
 import { CartContext, cartReducer, computeTotals, type Cart, type CartState } from './cart'
+import { phone } from './phone'
 import { load, save } from './storage'
 
 const KEY = 'legim:cart'
@@ -23,7 +24,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       add: (id, quantity = 1) => {
         dispatch({ type: 'add', id, quantity })
         const name = byId(id)?.name
-        if (name) setNotice({ text: `${name} ajouté au panier`, key: Date.now() })
+        // Phones confirm on the button or go on to the cart: the toast is desktop's.
+        if (name && !phone()) setNotice({ text: `${name} ajouté au panier`, key: Date.now() })
       },
       setQuantity: (id, quantity) => dispatch({ type: 'set', id, quantity }),
       remove: (id) => dispatch({ type: 'remove', id }),

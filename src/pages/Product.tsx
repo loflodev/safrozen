@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowRightIcon, StarIcon, TruckIcon } from '../components/icons'
 import BuyBar from '../components/shop/BuyBar'
 import PageHeader, { Crumbs } from '../components/shop/PageHeader'
@@ -9,6 +9,7 @@ import QuantityStepper from '../components/shop/QuantityStepper'
 import { bySlug, CATALOG, CATEGORIES } from '../shop/catalog'
 import { MAX_QTY, useCart } from '../shop/cart'
 import { formatPrice } from '../shop/format'
+import { phone } from '../shop/phone'
 import NotFound from './NotFound'
 import './Product.css'
 
@@ -24,17 +25,7 @@ function Product({ slug }: { slug: string }) {
   const item = bySlug(slug)
   const cart = useCart()
   const [qty, setQty] = useState(1)
-  const buyRef = useRef<HTMLDivElement>(null)
-  const [showBar, setShowBar] = useState(false)
-
-  // Under 900px a sticky bar repeats the add button once the buy box scrolls away.
-  useEffect(() => {
-    const el = buyRef.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [item])
+  const navigate = useNavigate()
 
   if (!item) return <NotFound />
 
@@ -43,7 +34,11 @@ function Product({ slug }: { slug: string }) {
   const inCart = cart.lines.find((l) => l.id === item.id)?.quantity ?? 0
   const category = CATEGORIES.find((c) => c.id === item.category)!
   const related = CATALOG.filter((p) => p.id !== item.id).slice(0, 3)
-  const add = () => cart.add(item.id, qty)
+  // Phones go on to the cart once it's added (§18); desktop stays, with the toast.
+  const add = () => {
+    cart.add(item.id, qty)
+    if (phone()) navigate('/panier')
+  }
 
   return (
     <main id="main" className="page product">
@@ -104,7 +99,7 @@ function Product({ slug }: { slug: string }) {
             </div>
           )}
 
-          <div className="product__buy" ref={buyRef}>
+          <div className="product__buy">
             {soldOut ? (
               <p className="notice">Bientôt de retour. Cette boîte est en rupture de stock pour l'instant.</p>
             ) : (
@@ -184,11 +179,9 @@ function Product({ slug }: { slug: string }) {
         <BuyBar
           label={item.name}
           price={formatPrice(item.price * qty)}
-          show={showBar}
-          repeats
           action={
-            <button type="button" className="btn-chip buy-bar__action" onClick={add} tabIndex={showBar ? 0 : -1}>
-              Ajouter
+            <button type="button" className="btn-chip buy-bar__action" onClick={add}>
+              Ajouter au panier
             </button>
           }
         />

@@ -230,3 +230,10 @@
     transition: none;
   }
 }
+
+/* Phones: the buy bar's "Ajouter au panier" is the one add button. */
+@media (max-width: 899px) {
+  .product__add {
+    display: none;
+  }
+}

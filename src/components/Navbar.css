@@ -166,6 +166,23 @@
   text-align: center;
 }
 
+/* An add: the badge pops once. */
+.nav__badge[data-bump] {
+  animation: badge-bump var(--dur-base) var(--ease-spring);
+}
+
+@keyframes badge-bump {
+  40% {
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__badge[data-bump] {
+    animation: none;
+  }
+}
+
 .nav__toggle {
   display: none;
 }

@@ -203,6 +203,13 @@
   margin-top: var(--space-2);
 }
 
+/* Phones: once product.ts has wired the buy bar, its "Ajouter au panier" is the one add button. */
+@media (max-width: 899px) {
+  .product__buy[data-bar] [type='submit'] {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
   .product__top {
     grid-template-columns: 7fr 5fr;

@@ -10,11 +10,24 @@ const KEYBOARD = 0.75 // the visual viewport under 75% of the window: a keyboard
 
 export function initBuyBar(bar: HTMLElement) {
   let focused = false
+  let pressed = false
   const update = () => {
+    // Pressing a button straight after typing blurs the field first: the bar must not slide
+    // back in under the finger before the press ends, or the release lands on the bar and the
+    // button's click is lost (it happened to "Appliquer" under the coupon field). It waits.
+    if (pressed) return
     const vv = window.visualViewport
     const keyboard = !!vv && vv.height < window.innerHeight * KEYBOARD
     bar.toggleAttribute('data-typing', focused || keyboard)
   }
+  document.addEventListener('pointerdown', () => (pressed = true), true)
+  const release = () => {
+    if (!pressed) return
+    pressed = false
+    window.setTimeout(update, 0) // after the click
+  }
+  document.addEventListener('pointerup', release, true)
+  document.addEventListener('pointercancel', release, true)
   document.addEventListener('focusin', (e) => {
     focused = (e.target as Element).matches?.(TEXT) ?? false
     update()

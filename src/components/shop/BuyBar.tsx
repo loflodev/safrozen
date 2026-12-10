@@ -10,8 +10,11 @@ function useTyping() {
   const [typing, setTyping] = useState(false)
   useEffect(() => {
     let focused = false
+    let pressed = false
     let timer = 0
     const update = () => {
+      // Not under a finger mid-press: a button pressed straight after typing would lose its click.
+      if (pressed) return
       const vv = window.visualViewport
       setTyping(focused || (!!vv && vv.height < window.innerHeight * KEYBOARD))
     }
@@ -24,13 +27,25 @@ function useTyping() {
       focused = false
       timer = window.setTimeout(update, 0)
     }
+    const onDown = () => (pressed = true)
+    const onUp = () => {
+      if (!pressed) return
+      pressed = false
+      timer = window.setTimeout(update, 0) // after the click
+    }
     document.addEventListener('focusin', onIn)
     document.addEventListener('focusout', onOut)
+    document.addEventListener('pointerdown', onDown, true)
+    document.addEventListener('pointerup', onUp, true)
+    document.addEventListener('pointercancel', onUp, true)
     window.visualViewport?.addEventListener('resize', update)
     return () => {
       window.clearTimeout(timer)
       document.removeEventListener('focusin', onIn)
       document.removeEventListener('focusout', onOut)
+      document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('pointerup', onUp, true)
+      document.removeEventListener('pointercancel', onUp, true)
       window.visualViewport?.removeEventListener('resize', update)
     }
   }, [])
