@@ -29,7 +29,7 @@ export type Order = {
   date: string
   status: OrderStatus
   email: string
-  lines: { id: string; name: string; price: number; quantity: number }[]
+  lines: { id: string; name: string; price: number; quantity: number; note?: string }[]
   totals: CartTotals
   coupon: string | null
   billing: Address

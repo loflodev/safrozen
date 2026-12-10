@@ -34,6 +34,8 @@ def block(name):
     return [[{'param': 'block', 'operator': '==', 'value': f'safrozen/{name}'}]]
 
 
+COMBO_ON = [[{'field': 'field_sf_product_combo_enabled', 'operator': '==', 'value': '1'}]]
+
 products = dict(post_type=['product'], return_format='object', filters=['search'], elements=['featured_image'])
 
 # --- Landing blocks (theme) ---------------------------------------------------
@@ -115,7 +117,19 @@ group('product', 'Legim : produit', [
     f('product', 'ingredients', 'Ingrédients', 'textarea', rows=3, new_lines=''),
     f('product', 'preparation', 'Préparation', 'textarea', rows=5, new_lines='', help='Une étape par ligne.'),
     f('product', 'allergens', 'Allergènes', 'textarea', rows=2, new_lines=''),
-    f('product', 'contents', 'Contenu du pack', 'textarea', rows=3, new_lines='', help='Packs seulement : une boîte par ligne.'),
+    f('product', 'contents', 'Contenu du pack', 'textarea', rows=3, new_lines='', help='Packs fixes seulement : une boîte par ligne. Un combo (ci-dessous) affiche son choix de saveurs à la place.'),
+    # Combos (safrozen-core/combos.php): any product can be a pack the customer composes, sold from
+    # the chosen flavours' own stock. Its price is the product's WooCommerce price.
+    f('product', 'combo_enabled', 'Ce produit est un combo', 'true_false', ui=1, default_value=0,
+      help='Le client compose le pack lui-même parmi les saveurs choisies ci-dessous, prises de leur stock. Le prix est celui du produit. À l’enregistrement, le stock propre du produit est désactivé : ce sont les saveurs qui le fournissent.'),
+    f('product', 'combo_size', 'Nombre de boîtes', 'number', min=2, step=1, required=1,
+      help='Exactement ce nombre de boîtes par combo (ex. 3 pour un trio, 6 pour une boîte famille).', conditional_logic=COMBO_ON),
+    f('product', 'combo_flavours', 'Saveurs proposées', 'relationship', post_type=['product'], return_format='id', filters=['search'],
+      min=1, required=1, help='Les produits simples parmi lesquels composer. Chacun garde son stock ; un combo vendu le diminue.', conditional_logic=COMBO_ON),
+    f('product', 'combo_max_each', 'Maximum d’une même saveur', 'number', min=1, step=1,
+      help='Facultatif. Ex. 2 : pas plus de 2 boîtes de la même saveur dans un combo. Vide : aucune limite.', conditional_logic=COMBO_ON),
+    f('product', 'combo_min_kinds', 'Minimum de saveurs différentes', 'number', min=1, step=1,
+      help='Facultatif. Ex. 2 : au moins 2 saveurs différentes dans un combo. Vide : une seule saveur suffit.', conditional_logic=COMBO_ON),
 ], [[{'param': 'post_type', 'operator': '==', 'value': 'product'}]], CORE, position='normal')
 
 group('recipe', 'Legim : recette', [

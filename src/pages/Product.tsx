@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowRightIcon, StarIcon, TruckIcon } from '../components/icons'
 import BuyBar from '../components/shop/BuyBar'
+import ComboPicker from '../components/shop/ComboPicker'
 import PageHeader, { Crumbs } from '../components/shop/PageHeader'
 import ProductArt from '../components/shop/ProductArt'
 import ProductCard from '../components/shop/ProductCard'
 import QuantityStepper from '../components/shop/QuantityStepper'
 import { bySlug, CATALOG, CATEGORIES } from '../shop/catalog'
 import { MAX_QTY, useCart } from '../shop/cart'
+import { comboAvailable, defaultMix, demand, mixError, type Mix } from '../shop/combo'
 import { formatPrice } from '../shop/format'
 import { phone } from '../shop/phone'
 import NotFound from './NotFound'
@@ -25,18 +27,34 @@ function Product({ slug }: { slug: string }) {
   const item = bySlug(slug)
   const cart = useCart()
   const [qty, setQty] = useState(1)
+  const [mix, setMix] = useState<Mix>(() => (item?.combo ? defaultMix(item, demand(cart.lines)) : {}))
+  const [comboError, setComboError] = useState<string | null>(null)
   const navigate = useNavigate()
 
   if (!item) return <NotFound />
 
-  const soldOut = item.stock === 0
+  // A combo sells from its flavours: available while they can fill it, composed in its picker.
+  const combo = item.combo
+  const cartDemand = demand(cart.lines)
+  const soldOut = combo ? !comboAvailable(item) : item.stock === 0
   const max = Math.min(MAX_QTY, item.stock)
-  const inCart = cart.lines.find((l) => l.id === item.id)?.quantity ?? 0
+  const inCart = cart.lines.filter((l) => l.id === item.id).reduce((n, l) => n + l.quantity, 0)
+  const boxes = Object.values(mix).reduce((s, n) => s + n, 0)
+  const kinds = Object.values(mix).filter((n) => n > 0).length
+  const missing = combo ? combo.size - boxes : 0
+  const ready = !combo || (missing === 0 && kinds >= (combo.minKinds ?? 1))
   const category = CATEGORIES.find((c) => c.id === item.category)!
   const related = CATALOG.filter((p) => p.id !== item.id).slice(0, 3)
   // Phones go on to the cart once it's added (§18); desktop stays, with the toast.
   const add = () => {
-    cart.add(item.id, qty)
+    if (!ready) return
+    if (combo) {
+      const chosen = Object.fromEntries(Object.entries(mix).filter(([, n]) => n > 0))
+      const error = mixError(item, chosen, 1, cartDemand)
+      setComboError(error)
+      if (error) return
+      cart.add(item.id, 1, chosen)
+    } else cart.add(item.id, qty)
     if (phone()) navigate('/panier')
   }
 
@@ -88,7 +106,7 @@ function Product({ slug }: { slug: string }) {
             </div>
           </dl>
 
-          {item.contents && (
+          {!combo && item.contents && (
             <div className="product__contents">
               <h2 className="product__subhead">Dans le pack</h2>
               <ul>
@@ -104,16 +122,33 @@ function Product({ slug }: { slug: string }) {
               <p className="notice">Bientôt de retour. Cette boîte est en rupture de stock pour l'instant.</p>
             ) : (
               <>
-                <QuantityStepper id="qty" label={item.name} value={qty} max={max} onChange={setQty} />
-                <button type="button" className="btn-chip product__add" onClick={add}>
+                {combo ? (
+                  <ComboPicker
+                    item={item}
+                    mix={mix}
+                    demand={cartDemand}
+                    onChange={(next) => {
+                      setMix(next)
+                      setComboError(null)
+                    }}
+                  />
+                ) : (
+                  <QuantityStepper id="qty" label={item.name} value={qty} max={max} onChange={setQty} />
+                )}
+                <button type="button" className="btn-chip product__add" onClick={add} aria-disabled={!ready || undefined}>
                   Ajouter au panier
                   <ArrowRightIcon />
                 </button>
+                {comboError && (
+                  <p className="field__error" role="alert">
+                    {comboError}
+                  </p>
+                )}
               </>
             )}
           </div>
           <p className="product__stock">
-            {soldOut ? '' : item.stock < 10 ? `Plus que ${item.stock} en stock. ` : 'En stock. '}
+            {soldOut || combo ? '' : item.stock < 10 ? `Plus que ${item.stock} en stock. ` : 'En stock. '}
             {inCart > 0 && (
               <>
                 {inCart} dans votre panier ·{' '}
@@ -178,11 +213,14 @@ function Product({ slug }: { slug: string }) {
       {!soldOut && (
         <BuyBar
           label={item.name}
-          price={formatPrice(item.price * qty)}
+          price={formatPrice(item.price * (combo ? 1 : qty))}
+          hint={missing > 0 ? `Encore ${missing} boîte${missing > 1 ? 's' : ''} à choisir` : combo && !ready ? `Choisissez au moins ${combo.minKinds} saveurs` : undefined}
           action={
-            <button type="button" className="btn-chip buy-bar__action" onClick={add}>
-              Ajouter au panier
-            </button>
+            ready ? (
+              <button type="button" className="btn-chip buy-bar__action" onClick={add}>
+                Ajouter au panier
+              </button>
+            ) : undefined
           }
         />
       )}

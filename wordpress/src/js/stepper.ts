@@ -7,7 +7,8 @@ export function initStepper(root: HTMLElement, onChange?: (n: number) => void) {
   const input = root.querySelector<HTMLInputElement>('.stepper__input')
   if (!input) return
   const [minus, plus] = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')]
-  const min = Number(input.min) || 1
+  // A real 0 is allowed (a combo's flavour can be left out); no min at all means 1.
+  const min = input.min === '' ? 1 : Number(input.min)
   const max = Number(input.max) || Infinity
   const sync = () => {
     const n = Number(input.value)

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useCart } from '../../shop/cart'
+import { mixText } from '../../shop/combo'
+import { lineMax, useCart } from '../../shop/cart'
 import { formatPrice, plural } from '../../shop/format'
 import { ArrowRightIcon, CloseIcon, TrashIcon } from '../icons'
 import ProductArt from './ProductArt'
@@ -64,29 +65,33 @@ export default function MiniCart() {
         ) : (
           <>
             <ul className="minicart__lines">
-              {cart.items.map(({ id, quantity, product }) => (
-                <li key={id} className="minicart__line">
+              {cart.items.map((line) => {
+                const { key, quantity, product, mix } = line
+                return (
+                <li key={key} className="minicart__line">
                   <ProductArt item={product} className="minicart__art" />
                   <div className="minicart__info">
                     <Link className="minicart__name" to={`/produit/${product.slug}`} onClick={close}>
                       {product.name}
                     </Link>
+                    {mix && <span className="minicart__meta">{mixText(mix)}</span>}
                     <span className="minicart__price">{formatPrice(product.price * quantity)}</span>
                     <div className="minicart__controls">
                       <QuantityStepper
-                        id={`mini-qty-${id}`}
+                        id={`mini-qty-${key}`}
                         label={product.name}
                         value={quantity}
-                        max={Math.min(20, product.stock)}
-                        onChange={(n) => cart.setQuantity(id, n)}
+                        max={lineMax(cart.lines, line)}
+                        onChange={(n) => cart.setQuantity(key, n)}
                       />
-                      <button type="button" className="minicart__remove" onClick={() => cart.remove(id)} aria-label={`Retirer ${product.name}`}>
+                      <button type="button" className="minicart__remove" onClick={() => cart.remove(key)} aria-label={`Retirer ${product.name}`}>
                         <TrashIcon />
                       </button>
                     </div>
                   </div>
                 </li>
-              ))}
+                )
+              })}
             </ul>
             <footer className="minicart__foot">
               <p className="minicart__subtotal">

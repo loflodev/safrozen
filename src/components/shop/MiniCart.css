@@ -146,6 +146,13 @@
   color: var(--color-accent-text);
 }
 
+/* A combo's mix under its name ("2 × Lalo, 1 × Chayotte"). */
+.minicart__meta {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
 .minicart__price {
   font-size: var(--text-sm);
   font-weight: 700;

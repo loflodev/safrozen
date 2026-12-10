@@ -127,6 +127,13 @@ add_filter(
 	3
 );
 
+/** A combo line's mix ("2 × Lalo, 1 × Chayotte", safrozen-core/combos.php), or ''. */
+function safrozen_cart_item_mix( array $item ): string {
+	return ! empty( $item['safrozen_mix'] ) && function_exists( 'safrozen_mix_text' )
+		? safrozen_mix_text( $item['safrozen_mix'], safrozen_combo( (int) $item['product_id'] ) )
+		: '';
+}
+
 /** The amount from which the zone's standard delivery is free (its free_shipping minimum), or null. */
 function safrozen_free_from( ?array $package = null ): ?float {
 	$zone = $package ? WC_Shipping_Zones::get_zone_matching_package( $package ) : null;

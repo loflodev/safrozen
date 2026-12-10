@@ -4,7 +4,7 @@ import { COUPONS } from '../../shop/catalog'
 import { formatPrice } from '../../shop/format'
 import './OrderSummary.css'
 
-type Line = { id: string; name: string; price: number; quantity: number }
+type Line = { id: string; name: string; price: number; quantity: number; note?: string }
 
 // Order summary panel (cart, checkout, confirmation, order view): lines,
 // subtotal, coupon, delivery, total, then the page's action.
@@ -38,6 +38,8 @@ export default function OrderSummary({
             <li key={l.id}>
               <span>
                 {l.name} <span className="summary__qty">× {l.quantity}</span>
+                {/* A combo's mix ("2 × Lalo, 1 × Chayotte"). */}
+                {l.note && <span className="summary__mix">{l.note}</span>}
               </span>
               <span>{formatPrice(l.price * l.quantity)}</span>
             </li>

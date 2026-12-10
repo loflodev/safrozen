@@ -243,3 +243,114 @@
     display: none;
   }
 }
+
+/*
+ * A combo's picker (ComboPicker.tsx; WordPress: combo-picker.php): a white panel with one row per flavour
+ * (its box on its field, its name and what's left, a 0…n stepper), then the count.
+ */
+/* The picker takes the buy row's full width; the button and any error follow below it. */
+.product__buy > .combo,
+.product__buy > .field__error {
+  flex-basis: 100%;
+}
+
+.combo {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--panel-ground);
+}
+
+.combo__title {
+  float: left; /* a legend sits on the fieldset's border unless it floats */
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.combo__help {
+  clear: both;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.combo__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combo__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+
+.combo__row--out {
+  opacity: 0.55;
+}
+
+.combo__art {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--field-0), var(--field-2) 50%, var(--field-4)); /* taste-skill-ignore: the flavour's own field (§11) */
+}
+
+.combo__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.combo__name {
+  display: grid;
+  min-width: 0;
+}
+
+.combo__name label {
+  font-weight: 700;
+}
+
+.combo__left {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.combo__count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.combo__count strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 379px) {
+  .combo {
+    padding: var(--space-4);
+  }
+
+  .combo__row {
+    gap: var(--space-3);
+  }
+
+  .combo__art {
+    width: 44px;
+    height: 44px;
+  }
+}

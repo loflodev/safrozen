@@ -32,6 +32,13 @@ $meta = safrozen_spec_lines( $product->get_id() );
 				<p class="price"><?php echo wc_price( wc_get_price_to_display( $product ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				<?php if ( ! $product->is_in_stock() ) : ?>
 					<p class="product-card__soldout"><?php esc_html_e( 'Bientôt de retour', 'safrozen' ); ?></p>
+				<?php elseif ( function_exists( 'safrozen_combo' ) && safrozen_combo( $product ) ) : ?>
+					<?php // A combo needs its mix: the button opens its page, where it's composed. ?>
+					<a
+						class="product-card__add"
+						href="<?php echo esc_url( $product->get_permalink() ); ?>"
+						aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Composer %s', 'safrozen' ), $name ) ); ?>"
+					><?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 				<?php elseif ( $product->is_purchasable() ) : ?>
 					<a
 						class="product-card__add"

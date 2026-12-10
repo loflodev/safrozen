@@ -26,7 +26,9 @@ while ( have_posts() ) :
 	$shop_url  = wc_get_page_permalink( 'shop' );
 	$category  = safrozen_product_category( $id );
 	$specs     = safrozen_product_specs( $id );
-	$contents  = safrozen_lines( (string) safrozen_field( 'contents', $id ) );
+	// A combo (safrozen-core/combos.php) is composed here instead of listing a fixed content.
+	$combo     = function_exists( 'safrozen_combo' ) ? safrozen_combo( $product ) : null;
+	$contents  = $combo ? array() : safrozen_lines( (string) safrozen_field( 'contents', $id ) );
 	$steps     = safrozen_lines( (string) safrozen_field( 'preparation', $id ) );
 	$allergens = safrozen_list_lines( (string) safrozen_field( 'allergens', $id ) );
 	$rating    = safrozen_rating_summary();
@@ -108,13 +110,18 @@ while ( have_posts() ) :
 			<?php if ( $sold_out ) : ?>
 				<p class="notice product__buy"><?php esc_html_e( 'Bientôt de retour. Cette boîte est en rupture de stock pour l’instant.', 'safrozen' ); ?></p>
 			<?php elseif ( $can_buy ) : ?>
-				<form class="product__buy" id="add-form-<?php echo (int) $id; ?>" method="post" action="<?php echo esc_url( $product->get_permalink() ); ?>" data-add-form="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>" data-cart-url="<?php echo esc_url( wc_get_cart_url() ); ?>">
+				<form class="product__buy<?php echo $combo ? ' product__buy--combo' : ''; ?>" id="add-form-<?php echo (int) $id; ?>" method="post" action="<?php echo esc_url( $product->get_permalink() ); ?>" data-add-form="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>" data-cart-url="<?php echo esc_url( wc_get_cart_url() ); ?>"<?php echo $combo ? ' data-combo="' . (int) $combo['size'] . '" data-min-kinds="' . (int) $combo['min_kinds'] . '"' : ''; ?>>
+					<?php if ( $combo ) : ?>
+						<?php get_template_part( 'template-parts/product/combo-picker', null, array( 'product' => $product, 'combo' => $combo ) ); ?>
+						<input type="hidden" name="quantity" value="1">
+					<?php else : ?>
 					<div class="stepper">
 						<button type="button" class="stepper__btn" data-step="-1" disabled aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product */ __( 'Retirer un, %s', 'safrozen' ), $name ) ); ?>"><?php echo safrozen_icon( 'minus' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 						<label class="visually-hidden" for="qty"><?php echo esc_html( sprintf( /* translators: %s: product */ __( 'Quantité, %s', 'safrozen' ), $name ) ); ?></label>
 						<input id="qty" class="stepper__input" type="number" name="quantity" inputmode="numeric" min="1" max="<?php echo (int) $max; ?>" value="1" autocomplete="off">
 						<button type="button" class="stepper__btn" data-step="1"<?php disabled( $max <= 1 ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product */ __( 'Ajouter un, %s', 'safrozen' ), $name ) ); ?>"><?php echo safrozen_icon( 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 					</div>
+					<?php endif; ?>
 					<button type="submit" class="btn-chip product__add" name="add-to-cart" value="<?php echo (int) $id; ?>">
 						<?php esc_html_e( 'Ajouter au panier', 'safrozen' ); ?>
 						<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -226,6 +233,8 @@ while ( have_posts() ) :
 				<span class="buy-bar__label"><?php echo esc_html( $name ); ?></span>
 				<span class="price buy-bar__price" data-unit="<?php echo esc_attr( (string) wc_get_price_to_display( $product ) ); ?>"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></span>
 			</span>
+			<?php // A combo not yet complete: "Encore 1 boîte à choisir" in place of the button (js/product.ts). ?>
+			<p class="buy-bar__hint" data-bar-hint hidden></p>
 			<button type="submit" form="add-form-<?php echo (int) $id; ?>" class="btn-chip buy-bar__action"><?php esc_html_e( 'Ajouter au panier', 'safrozen' ); ?></button>
 		</div>
 	<?php endif; ?>

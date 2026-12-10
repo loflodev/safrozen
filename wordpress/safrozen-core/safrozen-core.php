@@ -128,6 +128,9 @@ require __DIR__ . '/geocode.php';
 // Address search for the checkout (/wp-json/legim/v1/places/*), on the same Google key.
 require __DIR__ . '/places.php';
 
+// Combo products: packs the customer composes, sold from their flavours' stock.
+require __DIR__ . '/combos.php';
+
 // Order statuses "Préparée" and "En livraison" (the customer's timeline).
 require __DIR__ . '/order-status.php';
 

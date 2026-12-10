@@ -12,7 +12,8 @@ import { existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { CHROME, H } from './pages.mjs';
 
-const PRODUCT = '/produit/pack-decouverte/';
+// A single flavour (the packs are combos now, with a flavour picker instead of a quantity: combo.mjs).
+const PRODUCT = '/produit/legim-a-l-aubergine/';
 const COUPON = 'BIENVENUE10';
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 

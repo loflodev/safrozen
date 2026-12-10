@@ -25,6 +25,8 @@ export type Item = {
   images: Image[]
   quantity_limits: { minimum: number; maximum: number }
   totals: { line_subtotal: string; currency_minor_unit: number }
+  // A combo's mix ("Composition" → "2 × Lalo, 1 × Chayotte"), from safrozen-core/combos.php.
+  item_data: { name?: string; key?: string; value: string; display?: string }[]
   extensions: { safrozen?: { field: string[]; line: string; kind: 'box' | 'photo' } }
 }
 export type Cart = {
@@ -128,16 +130,20 @@ function line(item: Item) {
   const name = esc(decode(item.name))
   const max = Math.min(20, item.quantity_limits.maximum)
   const min = item.quantity_limits.minimum
+  // Two lines of one combo (two mixes) share a product id: the line key keeps the ids apart.
+  const qid = `mini-qty-${esc(item.key)}`
+  const meta = (item.item_data ?? []).map((d) => `<span class="minicart__meta">${esc(decode(d.display ?? d.value))}</span>`).join('')
   return `<li class="minicart__line" data-key="${esc(item.key)}">
     ${art(item)}
     <div class="minicart__info">
       <a class="minicart__name" href="${esc(item.permalink)}">${name}</a>
+      ${meta}
       <span class="minicart__price">${formatPrice(item.totals.line_subtotal, item.totals.currency_minor_unit)}</span>
       <div class="minicart__controls">
         <div class="stepper">
           <button type="button" class="stepper__btn" data-step="-1" ${item.quantity <= min ? 'disabled' : ''} aria-label="Retirer un, ${name}">${ICONS.minus}</button>
-          <label class="visually-hidden" for="mini-qty-${item.id}">Quantité, ${name}</label>
-          <input id="mini-qty-${item.id}" class="stepper__input" type="number" inputmode="numeric" min="${min}" max="${max}" value="${item.quantity}">
+          <label class="visually-hidden" for="${qid}">Quantité, ${name}</label>
+          <input id="${qid}" class="stepper__input" type="number" inputmode="numeric" min="${min}" max="${max}" value="${item.quantity}">
           <button type="button" class="stepper__btn" data-step="1" ${item.quantity >= max ? 'disabled' : ''} aria-label="Ajouter un, ${name}">${ICONS.plus}</button>
         </div>
         <button type="button" class="minicart__remove" data-remove aria-label="Retirer ${name}">${ICONS.trash}</button>
@@ -323,7 +329,13 @@ export function initCart() {
     const toCart = phone() && !!form.dataset.cartUrl
     if (button && toCart) setBusy(button, true, 'Ajout en cours…')
     else button?.setAttribute('aria-disabled', 'true')
-    api('cart/add-item', { id: Number(form.dataset.addForm), quantity })
+    // A combo sends its mix ({flavour id: boxes}), read from its picker's mix[id] fields.
+    const mix = Object.fromEntries(
+      [...form.querySelectorAll<HTMLInputElement>('input[name^="mix["]')]
+        .map((input) => [input.name.slice(4, -1), Number(input.value) || 0] as const)
+        .filter(([, n]) => n > 0),
+    )
+    api('cart/add-item', { id: Number(form.dataset.addForm), quantity, ...(form.dataset.combo ? { mix } : {}) })
       .then((next) => {
         setCart(next)
         if (toCart) window.location.assign(form.dataset.cartUrl!)

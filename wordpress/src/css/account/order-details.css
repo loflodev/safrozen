@@ -106,6 +106,13 @@
   color: var(--color-text-muted);
 }
 
+/* A combo's mix under its name ("2 × Lalo, 1 × Chayotte"). */
+.summary__mix {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 .summary__totals {
   display: grid;
   gap: var(--space-3);

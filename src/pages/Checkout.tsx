@@ -16,6 +16,7 @@ import { useCart } from '../shop/cart'
 import { DELIVERY, DELIVERY_OFFERED, PAYMENT_OFFERED, STANDARD_ONLY } from '../shop/catalog'
 import { email, phone, useForm, type Validator } from '../shop/form'
 import { formatPrice, localDay } from '../shop/format'
+import { mixText } from '../shop/combo'
 import { suggestEmail } from '../shop/emailHint'
 import { placeOrder } from '../shop/orders'
 import './Cart.css'
@@ -173,7 +174,7 @@ export default function Checkout() {
       const billing = toAddress('billing', v, v.phone.trim())
       const order = placeOrder({
         email: v.email.trim(),
-        lines: cart.items.map(({ id, quantity, product }) => ({ id, name: product.name, price: product.price, quantity })),
+        lines: cart.items.map(({ key, quantity, product, mix }) => ({ id: key, name: product.name, price: product.price, quantity, ...(mix ? { note: mixText(mix) } : {}) })),
         totals,
         coupon: cart.coupon,
         billing,
@@ -523,7 +524,7 @@ export default function Checkout() {
 
         <div className="checkout__aside">
           <OrderSummary
-            lines={cart.items.map(({ id, quantity, product }) => ({ id, name: product.name, price: product.price, quantity }))}
+            lines={cart.items.map(({ key, quantity, product, mix }) => ({ id: key, name: product.name, price: product.price, quantity, ...(mix ? { note: mixText(mix) } : {}) }))}
             totals={totals}
             coupon={cart.coupon}
             deliveryLabel={STANDARD_ONLY || step > 0 ? method.label : undefined}

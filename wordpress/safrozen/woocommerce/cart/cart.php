@@ -45,11 +45,13 @@ do_action( 'woocommerce_before_cart' );
 							<?php else : ?>
 								<span class="cart__name"><?php echo esc_html( $name ); ?></span>
 							<?php endif; ?>
+							<?php $mix = safrozen_cart_item_mix( $item ); ?>
 							<p class="cart__meta">
 								<?php
 								/* translators: %s: unit price */
 								$unit = sprintf( __( '%s l’unité', 'safrozen' ), wp_strip_all_tags( WC()->cart->get_product_price( $product ) ) );
-								echo esc_html( implode( ' · ', array_filter( array( $weight, $unit ) ) ) );
+								// A combo says what's in it ("2 × Lalo, 1 × Chayotte") before its price.
+								echo esc_html( implode( ' · ', array_filter( array( $mix ?: $weight, $unit ) ) ) );
 								?>
 							</p>
 							<div class="cart__controls">

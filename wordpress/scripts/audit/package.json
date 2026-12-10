@@ -8,6 +8,7 @@
     "a11y": "node a11y.mjs > out/a11y.json",
     "lh": "zsh lh.sh",
     "buybar": "node buybar.mjs",
+    "combo": "node combo.mjs",
     "fallow": "cd ../../.. && npx fallow@3.42 dead-code -c wordpress/scripts/audit/fallow.json . ; npx fallow@3.42 dupes -c wordpress/scripts/audit/fallow.json . ; npx fallow@3.42 health -c wordpress/scripts/audit/fallow.json ."
   },
   "dependencies": {

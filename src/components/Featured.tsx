@@ -90,18 +90,26 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
         </dl>
         <div className="featured__line featured__buy" style={{ '--j': 3 } as React.CSSProperties}>
           <p className="featured__price">{formatPrice(product.price)}</p>
-          <button
-            type="button"
-            className="btn-chip"
-            onClick={() => {
-              cart.add(product.id)
-              // Phones go on to the cart, like the product page (§18).
-              if (phone()) navigate('/panier')
-            }}
-          >
-            Ajouter au panier
-            <ArrowRightIcon />
-          </button>
+          {product.combo ? (
+            // A combo is composed on its page.
+            <Link className="btn-chip" to={`/produit/${product.slug}`}>
+              {product.combo.size === 3 ? 'Composer mon trio' : `Composer mes ${product.combo.size} boîtes`}
+              <ArrowRightIcon />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn-chip"
+              onClick={() => {
+                cart.add(product.id)
+                // Phones go on to the cart, like the product page (§18).
+                if (phone()) navigate('/panier')
+              }}
+            >
+              Ajouter au panier
+              <ArrowRightIcon />
+            </button>
+          )}
         </div>
       </div>
     </li>

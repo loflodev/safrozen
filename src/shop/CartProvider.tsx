@@ -7,7 +7,11 @@ import { load, save } from './storage'
 const KEY = 'legim:cart'
 
 export default function CartProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(cartReducer, undefined, () => load<CartState>(KEY, { lines: [], coupon: null }))
+  // A cart saved before combos has no line keys: a plain line's key is its product id.
+  const [state, dispatch] = useReducer(cartReducer, undefined, () => {
+    const saved = load<CartState>(KEY, { lines: [], coupon: null })
+    return { ...saved, lines: saved.lines.map((l) => ({ ...l, key: l.key ?? l.id })) }
+  })
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [notice, setNotice] = useState<Cart['notice']>(null)
 
@@ -21,14 +25,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
         return product ? [{ ...l, product }] : []
       }),
       totals: (deliveryId) => computeTotals(state, deliveryId),
-      add: (id, quantity = 1) => {
-        dispatch({ type: 'add', id, quantity })
+      add: (id, quantity = 1, mix) => {
+        dispatch({ type: 'add', id, quantity, mix })
         const name = byId(id)?.name
         // Phones confirm on the button or go on to the cart: the toast is desktop's.
         if (name && !phone()) setNotice({ text: `${name} ajouté au panier`, key: Date.now() })
       },
-      setQuantity: (id, quantity) => dispatch({ type: 'set', id, quantity }),
-      remove: (id) => dispatch({ type: 'remove', id }),
+      setQuantity: (key, quantity) => dispatch({ type: 'set', key, quantity }),
+      remove: (key) => dispatch({ type: 'remove', key }),
       applyCoupon: (code) => {
         const c = code.trim().toUpperCase()
         if (!COUPONS[c]) return false

@@ -8,7 +8,8 @@ import { STANDARD_ONLY } from '../shop/catalog'
 import PageHeader from '../components/shop/PageHeader'
 import ProductArt from '../components/shop/ProductArt'
 import QuantityStepper from '../components/shop/QuantityStepper'
-import { MAX_QTY, useCart } from '../shop/cart'
+import { lineMax, useCart } from '../shop/cart'
+import { mixText, type Mix } from '../shop/combo'
 import { formatPrice, plural } from '../shop/format'
 import './Cart.css'
 
@@ -18,11 +19,12 @@ export default function Cart() {
   const cart = useCart()
   // Standard only: the delivery price is known before the address.
   const totals = cart.totals(STANDARD_ONLY ? 'standard' : undefined)
-  const [removed, setRemoved] = useState<{ id: string; quantity: number; name: string } | null>(null)
+  // The undo puts the line back as it was, a combo's mix included.
+  const [removed, setRemoved] = useState<{ id: string; quantity: number; name: string; mix?: Mix } | null>(null)
 
-  const remove = (id: string, quantity: number, name: string) => {
-    cart.remove(id)
-    setRemoved({ id, quantity, name })
+  const remove = (key: string, id: string, quantity: number, name: string, mix?: Mix) => {
+    cart.remove(key)
+    setRemoved({ id, quantity, name, mix })
   }
 
   const header = (
@@ -49,7 +51,7 @@ export default function Cart() {
                   type="button"
                   className="btn-ghost"
                   onClick={() => {
-                    cart.add(removed.id, removed.quantity)
+                    cart.add(removed.id, removed.quantity, removed.mix)
                     setRemoved(null)
                   }}
                 >
@@ -85,7 +87,7 @@ export default function Cart() {
                   type="button"
                   className="link cart__undo-btn"
                   onClick={() => {
-                    cart.add(removed.id, removed.quantity)
+                    cart.add(removed.id, removed.quantity, removed.mix)
                     setRemoved(null)
                   }}
                 >
@@ -95,25 +97,28 @@ export default function Cart() {
             )}
           </div>
           <ul>
-            {cart.items.map(({ id, quantity, product }) => (
-              <li key={id} className="cart__line">
+            {cart.items.map((line) => {
+              const { key, id, quantity, product, mix } = line
+              return (
+              <li key={key} className="cart__line">
                 <ProductArt item={product} className="cart__art" />
                 <div className="cart__info">
                   <Link className="cart__name" to={`/produit/${product.slug}`}>
                     {product.name}
                   </Link>
                   <p className="cart__meta">
-                    {product.weight} · {formatPrice(product.price)} l'unité
+                    {/* A combo says what's in it ("2 × Lalo, 1 × Chayotte") before its price. */}
+                    {mix ? mixText(mix) : product.weight} · {formatPrice(product.price)} l'unité
                   </p>
                   <div className="cart__controls">
                     <QuantityStepper
-                      id={`qty-${id}`}
+                      id={`qty-${key}`}
                       label={product.name}
                       value={quantity}
-                      max={Math.min(MAX_QTY, product.stock)}
-                      onChange={(n) => cart.setQuantity(id, n)}
+                      max={lineMax(cart.lines, line)}
+                      onChange={(n) => cart.setQuantity(key, n)}
                     />
-                    <button type="button" className="cart__remove" onClick={() => remove(id, quantity, product.name)}>
+                    <button type="button" className="cart__remove" onClick={() => remove(key, id, quantity, product.name, mix)}>
                       <TrashIcon />
                       Retirer<span className="visually-hidden"> {product.name}</span>
                     </button>
@@ -121,7 +126,8 @@ export default function Cart() {
                 </div>
                 <p className="cart__total">{formatPrice(product.price * quantity)}</p>
               </li>
-            ))}
+              )
+            })}
           </ul>
           <Link className="link cart__continue" to="/boutique">
             Continuer mes achats

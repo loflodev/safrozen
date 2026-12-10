@@ -23,7 +23,13 @@ export type CatalogItem = {
   preparation: string[]
   allergens: string
   stock: number
-  contents?: string[] // packs: the boxes inside
+  contents?: string[] // fixed packs: the boxes inside
+  /**
+   * A combo (WordPress: "Ce produit est un combo", safrozen-core/combos.php): exactly `size`
+   * boxes the customer picks among `flavours` (catalog ids), sold from their stock; its own
+   * `stock` isn't used. Optional rules: at most `maxEach` of one flavour, at least `minKinds` kinds.
+   */
+  combo?: { size: number; flavours: string[]; maxEach?: number; minKinds?: number }
 }
 
 const field = (id: string) => PRODUCTS.find((p) => p.id === id)!
@@ -118,7 +124,7 @@ export const CATALOG: CatalogItem[] = [
     preparation: PREP,
     allergens: 'Sans gluten. Préparé dans un atelier qui manipule des crustacés.',
     stock: 18,
-    contents: ['Legim Express au Lalo', "Legim Express à l'Aubergine", 'Legim Express à la Chayotte'],
+    combo: { size: 3, flavours: ['lalo', 'eggplant', 'chayotte'] },
   },
   {
     id: 'pack-famille',
@@ -140,7 +146,7 @@ export const CATALOG: CatalogItem[] = [
     preparation: PREP,
     allergens: 'Sans gluten. Préparé dans un atelier qui manipule des crustacés.',
     stock: 9,
-    contents: ['2 × Legim Express au Lalo', "2 × Legim Express à l'Aubergine", '2 × Legim Express à la Chayotte'],
+    combo: { size: 6, flavours: ['lalo', 'eggplant', 'chayotte'] },
   },
 ]
 

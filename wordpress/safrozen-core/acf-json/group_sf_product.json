@@ -113,10 +113,102 @@
       "label": "Contenu du pack",
       "name": "contents",
       "type": "textarea",
-      "instructions": "Packs seulement : une boîte par ligne.",
+      "instructions": "Packs fixes seulement : une boîte par ligne. Un combo (ci-dessous) affiche son choix de saveurs à la place.",
       "required": 0,
       "rows": 3,
       "new_lines": ""
+    },
+    {
+      "key": "field_sf_product_combo_enabled",
+      "label": "Ce produit est un combo",
+      "name": "combo_enabled",
+      "type": "true_false",
+      "instructions": "Le client compose le pack lui-même parmi les saveurs choisies ci-dessous, prises de leur stock. Le prix est celui du produit. À l’enregistrement, le stock propre du produit est désactivé : ce sont les saveurs qui le fournissent.",
+      "required": 0,
+      "ui": 1,
+      "default_value": 0
+    },
+    {
+      "key": "field_sf_product_combo_size",
+      "label": "Nombre de boîtes",
+      "name": "combo_size",
+      "type": "number",
+      "instructions": "Exactement ce nombre de boîtes par combo (ex. 3 pour un trio, 6 pour une boîte famille).",
+      "required": 1,
+      "min": 2,
+      "step": 1,
+      "conditional_logic": [
+        [
+          {
+            "field": "field_sf_product_combo_enabled",
+            "operator": "==",
+            "value": "1"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "field_sf_product_combo_flavours",
+      "label": "Saveurs proposées",
+      "name": "combo_flavours",
+      "type": "relationship",
+      "instructions": "Les produits simples parmi lesquels composer. Chacun garde son stock ; un combo vendu le diminue.",
+      "required": 1,
+      "post_type": [
+        "product"
+      ],
+      "return_format": "id",
+      "filters": [
+        "search"
+      ],
+      "min": 1,
+      "conditional_logic": [
+        [
+          {
+            "field": "field_sf_product_combo_enabled",
+            "operator": "==",
+            "value": "1"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "field_sf_product_combo_max_each",
+      "label": "Maximum d’une même saveur",
+      "name": "combo_max_each",
+      "type": "number",
+      "instructions": "Facultatif. Ex. 2 : pas plus de 2 boîtes de la même saveur dans un combo. Vide : aucune limite.",
+      "required": 0,
+      "min": 1,
+      "step": 1,
+      "conditional_logic": [
+        [
+          {
+            "field": "field_sf_product_combo_enabled",
+            "operator": "==",
+            "value": "1"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "field_sf_product_combo_min_kinds",
+      "label": "Minimum de saveurs différentes",
+      "name": "combo_min_kinds",
+      "type": "number",
+      "instructions": "Facultatif. Ex. 2 : au moins 2 saveurs différentes dans un combo. Vide : une seule saveur suffit.",
+      "required": 0,
+      "min": 1,
+      "step": 1,
+      "conditional_logic": [
+        [
+          {
+            "field": "field_sf_product_combo_enabled",
+            "operator": "==",
+            "value": "1"
+          }
+        ]
+      ]
     }
   ],
   "location": [
@@ -135,5 +227,5 @@
   "instruction_placement": "label",
   "active": true,
   "show_in_rest": 0,
-  "modified": 1794523058
+  "modified": 1796895860
 }

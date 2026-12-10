@@ -23,7 +23,13 @@ $cart = WC()->cart;
 			}
 			?>
 			<li>
-				<span><?php echo esc_html( $product->get_name() ); ?> <span class="summary__qty">× <?php echo (int) $item['quantity']; ?></span></span>
+				<span>
+					<?php echo esc_html( $product->get_name() ); ?> <span class="summary__qty">× <?php echo (int) $item['quantity']; ?></span>
+					<?php $mix = safrozen_cart_item_mix( $item ); ?>
+					<?php if ( $mix ) : ?>
+						<span class="summary__mix"><?php echo esc_html( $mix ); ?></span>
+					<?php endif; ?>
+				</span>
 				<span><?php echo wp_kses_post( $cart->get_product_subtotal( $product, $item['quantity'] ) ); ?></span>
 			</li>
 		<?php endforeach; ?>

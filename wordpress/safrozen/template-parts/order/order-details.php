@@ -107,7 +107,13 @@ $id = (int) $order->get_id();
 			<ul class="summary__lines">
 				<?php foreach ( $order->get_items() as $item ) : ?>
 					<li>
-						<span><?php echo esc_html( $item->get_name() ); ?> <span class="summary__qty">× <?php echo (int) $item->get_quantity(); ?></span></span>
+						<span>
+							<?php echo esc_html( $item->get_name() ); ?> <span class="summary__qty">× <?php echo (int) $item->get_quantity(); ?></span>
+							<?php $mix = (string) $item->get_meta( 'Composition' ); ?>
+							<?php if ( $mix ) : ?>
+								<span class="summary__mix"><?php echo esc_html( $mix ); ?></span>
+							<?php endif; ?>
+						</span>
 						<span><?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?></span>
 					</li>
 				<?php endforeach; ?>
