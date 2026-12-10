@@ -104,6 +104,9 @@ add_filter( 'acf/settings/show_updates', '__return_false' );
 // Postal code look-ups for the store locator (/wp-json/legim/v1/geocode).
 require __DIR__ . '/geocode.php';
 
+// Address search for the checkout (/wp-json/legim/v1/places/*), on the same Google key.
+require __DIR__ . '/places.php';
+
 // Order statuses "Préparée" and "En livraison" (the customer's timeline).
 require __DIR__ . '/order-status.php';
 

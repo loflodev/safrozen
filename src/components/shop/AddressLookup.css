@@ -1,0 +1,339 @@
+/*
+ * The checkout's step 1 (AddressLookup.tsx, RecapCard.tsx, Checkout.tsx): the
+ * address search, the answered parts folded into cards, the Oui / Non pair and
+ * the one-question-at-a-time flow. Same as WordPress's css/checkout/address.css.
+ */
+
+/* Search: the field and its suggestion list, which floats over what follows. */
+.address-search[hidden],
+.address-edit[hidden] {
+  display: none;
+}
+
+.address-search__box {
+  position: relative;
+}
+
+.address-search__input::placeholder {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.address-search__input.is-swapping::placeholder {
+  opacity: 0;
+}
+
+.address-search__list {
+  position: absolute;
+  inset: calc(100% + var(--space-2)) 0 auto;
+  z-index: 5;
+  display: grid;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--panel-ground);
+  list-style: none;
+}
+
+.address-search__list[hidden] {
+  display: none;
+}
+
+.address-search__option {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  align-content: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: calc(var(--radius-md) - var(--space-2));
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.address-search__option:hover,
+.address-search__option[aria-selected='true'] {
+  background: var(--color-hover);
+}
+
+.address-search__main {
+  font-weight: 700;
+}
+
+.address-search__secondary {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.address-search__manual {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/*
+ * Card (recap.ts): an answered part folded (name, contact, an address): the
+ * icon on the first line, a quiet label, the answer, then "Modifier".
+ */
+.recap-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--ground);
+}
+
+@media (max-width: 599px) {
+  .recap-card {
+    padding-inline: var(--space-4);
+    column-gap: var(--space-3);
+  }
+}
+
+.recap-card[hidden] {
+  display: none;
+}
+
+.recap-card__icon {
+  grid-row: 1;
+  display: flex;
+  color: var(--ink-soft);
+}
+
+/* The label shares its row with "Modifier"; the answer runs the full width under them. */
+.recap-card__body {
+  display: contents;
+}
+
+.recap-card__label {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.recap-card__lines {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* "Modifier": a quiet text link at the top right (#C64914 on the cream, 4.52:1), its 44px target centred on the label's row. */
+.recap-card__edit {
+  grid-column: 3;
+  grid-row: 1;
+  min-height: 44px;
+  margin-block: calc((1lh - 44px) / 2);
+  padding: 0 0 0 var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Edit: Woo's fields, then Enregistrer / Annuler. */
+.address-edit {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.address-edit__note {
+  margin: 0;
+}
+
+.address-edit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 599px) {
+  .address-edit__actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* "Livrer à cette adresse ?": two pills in one row, no answer until one is chosen. */
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented__options {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 24rem;
+}
+
+.segmented__option {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 0 var(--space-6);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--panel-ground);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* The radio stays in the pill for the keyboard and screen readers; the pill shows its state. */
+.segmented__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__option:hover {
+  background: var(--ground);
+}
+
+.segmented__option:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+
+/* Chosen: an ink pill, ground text (15.57:1). */
+.segmented__option:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.segmented__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.segmented__option:has(input[aria-invalid='true']) {
+  border-color: var(--color-error);
+}
+
+.segmented .field__error {
+  margin-top: var(--space-2);
+}
+
+/* The e-mail hint (emailHint.ts): a one-tap fix under the field. */
+.email-hint[hidden] {
+  display: none;
+}
+
+.email-hint__apply {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented__option {
+    transition: none;
+  }
+
+  .segmented__option:active {
+    transform: none;
+  }
+
+  .address-search__input::placeholder {
+    transition: none;
+  }
+}
+
+/*
+ * Step 1 as a conversation (checkoutFlow.ts): one question at a time, each a
+ * sentence over its fields; the next one rises in as the last is answered.
+ */
+.flow {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.flow__block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.flow__block[hidden],
+.flow__block [hidden] {
+  display: none;
+}
+
+.flow__question {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.flow__why {
+  max-width: 60ch;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-text-muted);
+}
+
+.flow__edit {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.flow__ok {
+  justify-self: start;
+}
+
+@media (max-width: 599px) {
+  .flow__ok {
+    justify-self: stretch;
+  }
+}
+
+.flow__block--enter {
+  animation: flow-enter var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes flow-enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow__block--enter {
+    animation-name: flow-fade;
+  }
+
+  @keyframes flow-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -15,6 +15,23 @@
   outline: none;
 }
 
+/*
+ * Groups by proximity (§17): label → field → error 8px, fields 24px, and a
+ * subhead sits 16px over its group but 40px under the one before.
+ */
+.checkout__step .form-grid {
+  row-gap: var(--space-6);
+}
+
+.checkout__step > .form-subhead {
+  margin: var(--space-4) 0 calc(-1 * var(--space-2));
+}
+
+/* Boxes inside the panel (notices, the address card) are concentric with its corner. */
+.checkout__step .notice {
+  border-radius: var(--radius-md);
+}
+
 .checkout__choices {
   display: grid;
   gap: var(--space-3);
@@ -27,12 +44,6 @@
   margin-bottom: var(--space-3);
 }
 
-.checkout__address {
-  padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-lg);
-  background: var(--ground);
-}
-
 .checkout__secure {
   margin: 0;
 }
@@ -43,6 +54,10 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-top: var(--space-2);
+}
+
+.checkout__actions[hidden] {
+  display: none;
 }
 
 .checkout__actions .btn-chip {

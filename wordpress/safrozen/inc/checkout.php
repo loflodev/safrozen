@@ -206,6 +206,10 @@ function safrozen_checkout_field( string $key, array $field, string $value ): st
 		'order_comments' => array( 'off', '', '', __( 'Code de porte, étage, voisin à qui laisser le colis…', 'safrozen' ) ),
 	);
 	[ $autocomplete, $inputmode, $rule, $help ] = $rules[ $key ] ?? array( '', '', '', '' );
+	$examples = array(
+		'billing_email' => 'nom@exemple.com',
+		'billing_phone' => '514 555-0142',
+	);
 	return safrozen_form_field(
 		array(
 			'id'           => $key,
@@ -218,6 +222,7 @@ function safrozen_checkout_field( string $key, array $field, string $value ): st
 			'inputmode'    => $inputmode,
 			'rule'         => $rule,
 			'help'         => $help,
+			'attrs'        => isset( $examples[ $key ] ) ? array( 'placeholder' => $examples[ $key ] ) : array(),
 		)
 	);
 }

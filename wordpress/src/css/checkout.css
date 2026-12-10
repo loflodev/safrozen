@@ -5,5 +5,6 @@
 @import './checkout/summary.css';
 @import './checkout/steps.css';
 @import './checkout/choice.css';
+@import './checkout/address.css';
 @import './checkout/checkout.css';
 @import './checkout/confirmation.css';

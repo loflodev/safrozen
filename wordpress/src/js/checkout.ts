@@ -1,7 +1,11 @@
 import '../css/checkout.css'
 import { initProvinceLists } from './address'
+import { initAddressLookup } from './addressLookup'
+import { initCheckoutFlow } from './checkoutFlow'
+import { guardBusy, setBusy } from './busy'
 import type { CartEvent } from './cart'
-import { check, show, summarize, validate, type Control } from './form'
+import { initEmailHint } from './emailHint'
+import { check, refreshSummary, show, summarize, validate, type Control } from './form'
 import { initStepper } from './stepper'
 
 /*
@@ -69,18 +73,37 @@ function initCheckout(form: HTMLFormElement) {
   const sections = [...form.querySelectorAll<HTMLElement>('[data-step]')]
   const items = [...document.querySelectorAll<HTMLElement>('[data-steps] .steps__item')]
   const actions = form.querySelector<HTMLElement>('[data-step-actions]')
-  const ship = form.querySelector<HTMLElement>('[data-ship]')
-  const same = form.querySelector<HTMLInputElement>('[data-same-address]')
+  const sameChoice = [...form.querySelectorAll<HTMLInputElement>('[data-same-choice]')]
   const elsewhere = form.querySelector<HTMLInputElement>('#ship-to-different-address input')
-  const sameBlock = form.querySelector<HTMLElement>('[data-same-block]')
   const shippingFields = form.querySelector<HTMLElement>('[data-shipping-fields]')
   let step = 0
 
   initProvinceLists(form)
+  guardBusy(form)
+  const email = form.querySelector<HTMLInputElement>('#billing_email')
+  if (email) initEmailHint(email)
+  // Phones: "next" on the keyboard moves through the one-line fields.
+  form.querySelectorAll('input.field__control:not([role="combobox"])').forEach((el) => el.setAttribute('enterkeyhint', 'next'))
+
+  // Step 1 as a conversation (checkoutFlow.ts), set up once the steps can draw.
+  let flow: ReturnType<typeof initCheckoutFlow> | null = null
+
+  // Each address: a search, then a card with "Modifier" (addressLookup.ts). Saving checks the fields like a step does.
+  const lookups = new Map(
+    [...form.querySelectorAll<HTMLElement>('[data-address]')].map((group) => [
+      group.dataset.address ?? '',
+      initAddressLookup(group, {
+        validate: (root) => validate([...root.querySelectorAll<Control>('[data-rule]')], form).length === 0,
+        onMode: () => flow?.update(),
+        onChange: () => flow?.update(true),
+      }),
+    ]),
+  )
 
   const render = () => {
     sections.forEach((s, i) => (s.hidden = i !== step))
-    if (actions) actions.hidden = step === sections.length - 1
+    // Step 1's Continuer waits until every question is answered.
+    if (actions) actions.hidden = step === sections.length - 1 || (step === 0 && !!flow && !flow.complete())
     actions?.querySelector<HTMLElement>('[data-back]')?.toggleAttribute('hidden', step === 0)
     document.querySelectorAll<HTMLElement>('[data-step-only]').forEach((el) => (el.hidden = Number(el.dataset.stepOnly) !== step))
     items.forEach((item, i) => {
@@ -109,7 +132,16 @@ function initCheckout(form: HTMLFormElement) {
   const controls = (i: number) =>
     [...sections[i].querySelectorAll<Control>('[data-rule]')].filter((el) => !el.closest('[hidden]'))
 
-  const errorsOf = (i: number) => validate(controls(i), form)
+  // "Livrer à cette adresse ?" must be answered (a radio pair, so not a form.ts rule).
+  const sameError = (i: number) => {
+    const first = sameChoice[0]
+    if (!first || !sections[i].contains(first) || first.closest('[hidden]')) return []
+    const message = sameChoice.some((r) => r.checked) ? null : 'Indiquez si nous livrons à cette adresse.'
+    show(first, message)
+    return message ? [{ el: first as Control, message }] : []
+  }
+
+  const errorsOf = (i: number) => [...validate(controls(i), form), ...sameError(i)]
 
   const terms = () => form.querySelector<HTMLInputElement>('#terms')
   const termsError = () => {
@@ -125,14 +157,18 @@ function initCheckout(form: HTMLFormElement) {
     const el = e.target as Control
     if (!el.dataset?.rule || (!el.value && !el.hasAttribute('aria-invalid'))) return
     show(el, check(el, form))
+    refreshSummary(form)
   })
   form.addEventListener('input', (e) => {
     const el = e.target as Control
-    if (el.dataset?.rule && el.hasAttribute('aria-invalid')) show(el, check(el, form))
+    if (!el.dataset?.rule || !el.hasAttribute('aria-invalid')) return
+    show(el, check(el, form))
+    refreshSummary(form)
   })
   form.addEventListener('change', (e) => {
     const el = e.target as HTMLInputElement
     if (el.id === 'terms' && el.checked) show(el, null)
+    refreshSummary(form)
   })
 
   const next = () => {
@@ -156,6 +192,8 @@ function initCheckout(form: HTMLFormElement) {
     }
     if (step < sections.length - 1) {
       stop()
+      // Enter in an open name or contact block answers that block only.
+      if (step === 0 && flow?.enter()) return
       next()
       return
     }
@@ -175,51 +213,42 @@ function initCheckout(form: HTMLFormElement) {
       return
     }
     form.querySelector('[data-error-summary]')?.replaceChildren()
+    // The busy button (busy.ts) until Woo answers; guardBusy() swallows a second click.
     const pay = form.querySelector<HTMLButtonElement>('#place_order')
-    if (pay?.dataset.busy) pay.textContent = pay.dataset.busy
+    if (pay) setBusy(pay, true)
   })
 
-  /* Delivery: same address or another one; a pickup needs neither. */
-
-  const billingText = () => {
-    const v = (k: string) => form.querySelector<Control>(`#billing_${k}`)
-    const text = (k: string) => v(k)?.value.trim() ?? ''
-    const state = v('state') as HTMLSelectElement | null
-    const province = state?.selectedOptions[0]?.value ? state.selectedOptions[0].text : ''
-    return [
-      [text('first_name'), text('last_name')].filter(Boolean).join(' '),
-      text('address_1'),
-      text('address_2'),
-      [text('city'), province, text('postcode').toUpperCase()].filter(Boolean).join(' '),
-    ].filter(Boolean)
-  }
+  /* Delivery address: the billing one, or another one ("Livrer à cette adresse ?"). */
 
   const syncShip = () => {
-    const pickup = !!form.querySelector<HTMLInputElement>('input.shipping_method:checked[data-pickup]')
-    if (ship) ship.hidden = pickup
-    const isSame = same?.checked ?? true
-    if (sameBlock) {
-      sameBlock.hidden = !isSame
-      sameBlock.replaceChildren(...billingText().flatMap((l, i) => (i ? [document.createElement('br'), l] : [l])))
+    const other = sameChoice.find((r) => r.checked)?.value === '0'
+    if (shippingFields) shippingFields.hidden = !other
+    // The recipient is the customer (name and phone) unless they say otherwise.
+    if (other) {
+      const billing = (k: string) => form.querySelector<HTMLInputElement>(`#billing_${k}`)?.value.trim() ?? ''
+      lookups.get('shipping')?.fill({ first_name: billing('first_name'), last_name: billing('last_name'), phone: billing('phone') })
     }
-    if (shippingFields) shippingFields.hidden = isSame
-  }
-
-  same?.addEventListener('change', () => {
-    if (elsewhere) {
-      elsewhere.checked = !same.checked
+    if (elsewhere && elsewhere.checked !== other) {
+      elsewhere.checked = other
       // checkout.js listens for this one (it decides which address the totals use).
       elsewhere.dispatchEvent(new Event('change', { bubbles: true }))
     }
-    syncShip()
-  })
+  }
+
+  sameChoice.forEach((r) =>
+    r.addEventListener('change', () => {
+      show(sameChoice[0], null)
+      refreshSummary(form)
+      syncShip()
+      flow?.update()
+    }),
+  )
 
   // Delivery depends on the address: Woo recalculates once a part of it changes.
   const ADDRESS = /^(billing|shipping)_(country|state|postcode|city)$/
   form.addEventListener('change', (e) => {
     const el = e.target as HTMLElement
     if (ADDRESS.test(el.id)) updateCheckout()
-    if (el.matches('input.shipping_method')) syncShip()
   })
 
   /* Coupon (the summary's own form, outside the checkout form). */
@@ -283,9 +312,11 @@ function initCheckout(form: HTMLFormElement) {
   // The order post failed: open the step holding the first field named in Woo's errors.
   $?.(document.body).on('checkout_error', () => {
     const pay = form.querySelector<HTMLButtonElement>('#place_order')
-    if (pay?.dataset.value) pay.textContent = pay.dataset.value
+    if (pay) setBusy(pay, false)
     const id = form.querySelector<HTMLElement>('.woocommerce-NoticeGroup-checkout [data-id]')?.dataset.id
     const field = id ? form.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null
+    // A refused field may sit folded in a card: open its block.
+    if (field) flow?.openFor(field)
     const at = field ? sections.findIndex((s) => s.contains(field)) : -1
     if (at >= 0 && at !== step) {
       step = at
@@ -293,6 +324,8 @@ function initCheckout(form: HTMLFormElement) {
     }
   })
 
+  const flowRoot = form.querySelector<HTMLElement>('[data-flow]')
+  if (flowRoot) flow = initCheckoutFlow(flowRoot, { form, lookups, onUpdate: () => render() })
   syncShip()
   render()
 }

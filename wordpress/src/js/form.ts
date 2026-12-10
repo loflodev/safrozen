@@ -21,6 +21,7 @@ const EMPTY: Record<string, string> = {
   postcode: 'Saisissez votre code postal.',
   phone: 'Saisissez un numéro de téléphone.',
   password: 'Saisissez un mot de passe.',
+  address: 'Saisissez votre adresse, puis choisissez-la dans la liste.',
 }
 
 // A filled field's check, by rule: its error, or null.
@@ -38,6 +39,8 @@ const RULES: Record<string, (el: Control, v: string, form: HTMLFormElement, arg:
     return v.length >= min ? null : `Le mot de passe doit faire au moins ${min} caractères.`
   },
   match: (_el, v, form, arg) => (v === (byId(form, arg)?.value ?? '') ? null : 'Les mots de passe ne correspondent pas.'),
+  // The checkout's address search (addressLookup.ts) is only on screen until an address is chosen.
+  address: () => 'Choisissez votre adresse dans la liste, ou saisissez-la à la main.',
 }
 
 export function check(el: Control, form: HTMLFormElement): string | null {
@@ -115,16 +118,24 @@ export function summarize(form: HTMLFormElement, errors: { el: Control; message:
   box.focus()
 }
 
+/** Fixed fields drop out of the summary as soon as they are; a summary with none left goes. */
+export function refreshSummary(form: HTMLFormElement) {
+  const box = form.querySelector('[data-error-summary]')
+  const links = [...(box?.querySelectorAll<HTMLAnchorElement>('li a') ?? [])]
+  if (!links.length) return
+  let left = 0
+  for (const a of links) {
+    const el = form.querySelector(`#${CSS.escape(a.hash.slice(1))}`)
+    const fixed = !el?.hasAttribute('aria-invalid')
+    a.closest('li')?.toggleAttribute('hidden', fixed)
+    if (!fixed) left++
+  }
+  if (!left) box?.replaceChildren()
+}
+
 function initForm(form: HTMLFormElement) {
   const controls = () => [...form.querySelectorAll<Control>('[data-rule]')].filter((el) => !el.closest('[inert]'))
-  // Fixed fields drop out of the summary as soon as they are.
-  const refresh = () => {
-    const slot = form.querySelector('[data-error-summary] ul')
-    if (!slot) return
-    const errors = controls().filter((el) => el.hasAttribute('aria-invalid'))
-    if (!errors.length) form.querySelector('[data-error-summary]')?.replaceChildren()
-    else slot.querySelectorAll('a').forEach((a) => a.closest('li')?.toggleAttribute('hidden', !errors.some((el) => `#${el.id}` === a.getAttribute('href'))))
-  }
+  const refresh = () => refreshSummary(form)
 
   form.addEventListener('focusout', (e) => {
     const el = e.target as Control

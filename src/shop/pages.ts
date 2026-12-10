@@ -251,7 +251,7 @@ export const INFO_PAGES: InfoPage[] = [
     contact: true,
     title: 'Politique de confidentialité',
     lede: 'Ce que nous recueillons sur safrozen.com, pourquoi, combien de temps nous le gardons et comment exercer vos droits, conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).',
-    updated: '2026-11-06',
+    updated: '2026-12-09',
     sections: [
       {
         heading: 'Portée de la politique',
@@ -304,10 +304,11 @@ export const INFO_PAGES: InfoPage[] = [
         ],
       },
       {
-        heading: 'Localisation et carte des points de vente',
+        heading: 'Localisation, recherche d’adresse et carte des points de vente',
         body: [
           'La page Points de vente vous demande un code postal ou, avec votre autorisation, la position de votre appareil. Votre position sert uniquement à trier les magasins par distance dans votre navigateur : elle ne nous est pas transmise et n’est pas conservée.',
           'Pour situer un code postal, notre serveur le transmet au service de géocodage de Google (Google Maps Platform) ou, à défaut, à celui d’OpenStreetMap (Nominatim) : seul le code postal leur est communiqué, sans votre adresse IP. La carte est affichée avec les tuiles d’OpenStreetMap, que votre navigateur charge directement et qui reçoivent votre adresse IP. Ces serveurs sont situés à l’extérieur du Québec.',
+          'À la commande, la recherche d’adresse vous propose des adresses pendant que vous tapez : notre serveur transmet ce que vous saisissez dans ce champ au service Google Places (Google Maps Platform), sans votre nom, votre adresse IP ni le contenu de votre commande. Ces serveurs sont situés à l’extérieur du Québec. Si vous préférez, choisissez « Saisir l’adresse à la main » : rien n’est alors transmis à Google.',
         ],
       },
       {
@@ -319,7 +320,7 @@ export const INFO_PAGES: InfoPage[] = [
             'notre service de livraison, qui reçoit votre nom, votre adresse, votre téléphone et vos instructions de livraison ;',
             'l’hébergement du site et de la boutique ;',
             'l’envoi des courriels de commande et de l’infolettre ;',
-            'Google et OpenStreetMap, pour situer les codes postaux et afficher la carte des points de vente (voir plus haut).',
+            'Google et OpenStreetMap, pour situer les codes postaux, suggérer votre adresse à la commande et afficher la carte des points de vente (voir plus haut).',
           ],
           'Ces fournisseurs sont liés par contrat à la confidentialité et ne peuvent utiliser vos renseignements qu’aux fins du service rendu. Nous pouvons aussi communiquer des renseignements lorsque la loi l’exige, par exemple à une autorité fiscale.',
         ],

@@ -363,6 +363,17 @@ function safrozen_address_fields( string $type, array $fields ): string {
 		'email'      => array( 'email', 'email', 'email', '' ),
 	);
 	$full    = array( 'address_1', 'address_2', 'email' );
+	// Realistic examples, never the label (CLAUDE.md §17).
+	$examples = array(
+		'first_name' => 'Marie',
+		'last_name'  => 'Tremblay',
+		'address_1'  => '4520, boulevard Saint-Laurent',
+		'address_2'  => 'App. 3',
+		'city'       => 'Montréal',
+		'postcode'   => 'H2T 1R2',
+		'phone'      => '514 555-0142',
+		'email'      => 'nom@exemple.com',
+	);
 	$country = WC()->countries;
 	$html    = '';
 	foreach ( $fields as $key => $field ) {
@@ -384,6 +395,9 @@ function safrozen_address_fields( string $type, array $fields ): string {
 			'message'      => $message,
 			'type'         => in_array( $short, array( 'phone', 'email' ), true ) ? ( 'phone' === $short ? 'tel' : 'email' ) : 'text',
 		);
+		if ( isset( $examples[ $short ] ) ) {
+			$args['attrs']['placeholder'] = $examples[ $short ];
+		}
 		if ( 'address_1' === $short ) {
 			$args['label'] = __( 'Adresse', 'safrozen' );
 		}
@@ -394,6 +408,11 @@ function safrozen_address_fields( string $type, array $fields ): string {
 			$args['label']                  = __( 'Code postal', 'safrozen' );
 			$args['help']                   = __( 'Par exemple H2T 1R2.', 'safrozen' );
 			$args['attrs']['autocapitalize'] = 'characters';
+		}
+		if ( 'country' === $short && 1 === count( $country->get_allowed_countries() ) ) {
+			// One country (Canada): nothing to choose, so no field.
+			$html .= sprintf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s">', esc_attr( $key ), esc_attr( $value ?: $country->get_base_country() ) );
+			continue;
 		}
 		if ( 'country' === $short ) {
 			$args['type']    = 'select';

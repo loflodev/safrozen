@@ -28,11 +28,14 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 $billing  = safrozen_checkout_values( 'billing' );
 $shipping = safrozen_checkout_values( 'shipping' );
 $order    = safrozen_checkout_values( 'order' );
-// E-mail first, then phone (Woo lists the phone first).
-$contact  = array_filter( array( 'billing_email' => $billing['billing_email'] ?? null, 'billing_phone' => $billing['billing_phone'] ?? null ) );
-$address  = array_diff_key( $billing, $contact );
+// E-mail first, then phone (Woo lists the phone first), then the name; the address follows on its own.
+$contact = array_filter( array( 'billing_email' => $billing['billing_email'] ?? null, 'billing_phone' => $billing['billing_phone'] ?? null ) );
+$names   = array_intersect_key( $billing, array_flip( array( 'billing_first_name', 'billing_last_name' ) ) );
+$address = array_diff_key( $billing, $contact, $names );
+// "Livrer à cette adresse ?" has no answer until the customer gives one, unless a posted form is drawn again.
 // phpcs:ignore WordPress.Security.NonceVerification.Missing -- re-renders a posted choice; Woo checks the post.
-$elsewhere = ! empty( $_POST['ship_to_different_address'] ) || apply_filters( 'woocommerce_ship_to_different_address_checked', 'shipping' === get_option( 'woocommerce_ship_to_destination' ) ? 1 : 0 );
+$posted    = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['billing_email'] );
+$elsewhere = $posted && ! empty( $_POST['ship_to_different_address'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen' ), __( 'Paiement', 'safrozen' ) );
 ?>
 <div class="checkout__layout">
@@ -63,18 +66,82 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 			<section class="checkout__step" data-step="0" aria-labelledby="step-0-title">
 				<h2 class="panel__title" id="step-0-title" tabindex="-1"><?php esc_html_e( 'Vos coordonnées', 'safrozen' ); ?></h2>
 				<?php do_action( 'woocommerce_before_checkout_billing_form', $checkout ); ?>
-				<div class="form-grid form-grid--2">
-					<?php
-					foreach ( $contact as $key => $field ) {
-						echo safrozen_checkout_field( $key, $field, $field['value'] ); // phpcs:ignore WordPress.Security.EscapeOutput
-					}
-					?>
+				<?php
+				/*
+				 * Step 1 as a conversation (js/checkoutFlow.ts): one question at a time; an
+				 * answered one folds into a card with "Modifier". Without JS every block shows.
+				 */
+				?>
+				<div class="flow" data-flow>
+					<section class="flow__block" data-block="names" aria-labelledby="block-names-title">
+						<h3 class="flow__question" id="block-names-title"><?php esc_html_e( 'À quel nom passons-nous la commande ?', 'safrozen' ); ?></h3>
+						<div class="flow__edit" data-block-edit>
+							<div class="form-grid form-grid--2">
+								<?php echo safrozen_address_fields( 'billing', $names ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							</div>
+							<button type="button" class="btn-chip flow__ok" data-block-ok hidden><?php esc_html_e( 'Continuer', 'safrozen' ); ?> <?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+						</div>
+					</section>
+
+					<section class="flow__block" data-block="contact" aria-labelledby="block-contact-title">
+						<h3 class="flow__question" id="block-contact-title">
+							<?php
+							/* translators: %s: the customer's first name, filled in by the script. */
+							printf( esc_html__( 'Merci%s ! Où pouvons-nous vous joindre ?', 'safrozen' ), '<span data-first-name></span>' );
+							?>
+						</h3>
+						<p class="flow__why" id="block-contact-why"><?php esc_html_e( 'Votre courriel reçoit la confirmation et le suivi de la commande. Le livreur vous appelle à l’arrivée.', 'safrozen' ); ?></p>
+						<div class="flow__edit" data-block-edit>
+							<div class="form-grid form-grid--2">
+								<?php
+								foreach ( $contact as $key => $field ) {
+									echo safrozen_checkout_field( $key, $field, $field['value'] ); // phpcs:ignore WordPress.Security.EscapeOutput
+								}
+								?>
+							</div>
+							<button type="button" class="btn-chip flow__ok" data-block-ok hidden><?php esc_html_e( 'Continuer', 'safrozen' ); ?> <?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+						</div>
+					</section>
+
+					<section class="flow__block" data-block="billing" aria-labelledby="block-billing-title">
+						<?php // js/addressLookup.ts turns the address into a search, a card and these fields to edit. ?>
+						<h3 class="flow__question" id="block-billing-title"><?php esc_html_e( 'Quelle est votre adresse de facturation ?', 'safrozen' ); ?></h3>
+						<div class="form-grid form-grid--2" data-address="billing">
+							<?php echo safrozen_address_fields( 'billing', $address ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</div>
+						<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
+					</section>
+
+				<?php if ( WC()->cart->needs_shipping() ) : ?>
+					<section class="flow__block" data-block="delivery">
+						<fieldset class="field segmented" data-same>
+							<legend class="flow__question"><?php esc_html_e( 'Livrer à cette adresse ?', 'safrozen' ); ?></legend>
+							<div class="segmented__options">
+								<label class="segmented__option">
+									<input type="radio" name="safrozen_same_address" value="1" id="same-address-yes" data-same-choice<?php checked( $posted && ! $elsewhere ); ?>>
+									<?php esc_html_e( 'Oui', 'safrozen' ); ?>
+								</label>
+								<label class="segmented__option">
+									<input type="radio" name="safrozen_same_address" value="0" data-same-choice<?php checked( $elsewhere ); ?>>
+									<?php esc_html_e( 'Non', 'safrozen' ); ?>
+								</label>
+							</div>
+						</fieldset>
+						<?php // Woo's own switch, kept in step with the choice above (js/checkout.ts). ?>
+						<p id="ship-to-different-address" hidden>
+							<input type="checkbox" name="ship_to_different_address" value="1" tabindex="-1"<?php checked( $elsewhere ); ?>>
+						</p>
+						<div class="shipping_address checkout__ship" data-shipping-fields<?php echo $elsewhere ? '' : ' hidden'; ?>>
+							<h3 class="flow__question"><?php esc_html_e( 'À quelle adresse livrons-nous ?', 'safrozen' ); ?></h3>
+							<?php do_action( 'woocommerce_before_checkout_shipping_form', $checkout ); ?>
+							<div class="form-grid form-grid--2" data-address="shipping">
+								<?php echo safrozen_address_fields( 'shipping', $shipping ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							</div>
+							<?php do_action( 'woocommerce_after_checkout_shipping_form', $checkout ); ?>
+						</div>
+					</section>
+				<?php endif; ?>
 				</div>
-				<h3 class="form-subhead"><?php esc_html_e( 'Adresse de facturation', 'safrozen' ); ?></h3>
-				<div class="form-grid form-grid--2" data-address="billing">
-					<?php echo safrozen_address_fields( 'billing', $address ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-				</div>
-				<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
 			</section>
 
 			<section class="checkout__step" data-step="1" aria-labelledby="step-1-title" hidden>
@@ -84,26 +151,6 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 						<legend class="form-subhead"><?php esc_html_e( 'Mode de livraison', 'safrozen' ); ?></legend>
 						<?php echo safrozen_checkout_delivery(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</fieldset>
-
-					<div class="checkout__ship" data-ship>
-						<label class="check">
-							<input type="checkbox" data-same-address<?php checked( ! $elsewhere ); ?>>
-							<?php esc_html_e( 'Livrer à mon adresse de facturation', 'safrozen' ); ?>
-						</label>
-						<?php // Woo's own switch, kept in step with the box above (js/checkout.ts). ?>
-						<p id="ship-to-different-address" hidden>
-							<input type="checkbox" name="ship_to_different_address" value="1" tabindex="-1"<?php checked( $elsewhere ); ?>>
-						</p>
-						<div class="checkout__address address-block" data-same-block<?php echo $elsewhere ? ' hidden' : ''; ?>></div>
-						<div class="shipping_address" data-shipping-fields<?php echo $elsewhere ? '' : ' hidden'; ?>>
-							<h3 class="form-subhead"><?php esc_html_e( 'Adresse de livraison', 'safrozen' ); ?></h3>
-							<?php do_action( 'woocommerce_before_checkout_shipping_form', $checkout ); ?>
-							<div class="form-grid form-grid--2" data-address="shipping">
-								<?php echo safrozen_address_fields( 'shipping', $shipping ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-							</div>
-							<?php do_action( 'woocommerce_after_checkout_shipping_form', $checkout ); ?>
-						</div>
-					</div>
 				<?php endif; ?>
 
 				<?php do_action( 'woocommerce_before_order_notes', $checkout ); ?>

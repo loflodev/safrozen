@@ -16,6 +16,25 @@
   outline: none;
 }
 
+/*
+ * Groups by proximity (CLAUDE.md §17): label → field → error 8px, fields 24px,
+ * and a subhead sits 16px over its group but 40px under the one before.
+ */
+.checkout__form .form-grid {
+  row-gap: var(--space-6);
+}
+
+.checkout__step > .form-subhead,
+.checkout__ship > .form-subhead {
+  margin: var(--space-4) 0 calc(-1 * var(--space-2));
+}
+
+/* Boxes inside the panel (notices, the address card) are concentric with its corner. */
+.checkout__form .notice,
+.checkout__box {
+  border-radius: var(--radius-md);
+}
+
 .checkout__choices {
   display: grid;
   gap: var(--space-3);
@@ -71,6 +90,7 @@
 
 .checkout__step[hidden],
 .checkout__actions[hidden],
+.checkout__actions [hidden],
 [data-step-only][hidden] {
   display: none;
 }
@@ -86,7 +106,7 @@
 
 .checkout__ship {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 .checkout__ship[hidden],
@@ -108,7 +128,6 @@
 .checkout__box {
   margin-top: var(--space-3);
   padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-lg);
   background: var(--ground);
 }
 
@@ -134,6 +153,21 @@
 
 .checkout__place[aria-disabled='true'] {
   cursor: progress;
+}
+
+/* Busy (busy.ts): the spinner leads the label, so the arrow steps aside. */
+.checkout__place[data-loading]::after {
+  display: none;
+}
+
+/*
+ * While the order posts, Woo veils the form in white (blockUI, inline styles).
+ * The busy button is the feedback now, so the veil turns clear (it still stops
+ * clicks) and the form keeps its full contrast.
+ */
+.checkout__form.processing .blockUI.blockOverlay {
+  opacity: 0 !important; /* blockUI writes its opacity inline */
+  cursor: progress !important;
 }
 
 /* Woo's checkout errors (the post's answer) sit atop the form. */

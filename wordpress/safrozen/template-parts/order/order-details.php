@@ -15,6 +15,10 @@ $shipping = $order->get_formatted_shipping_address();
 $billing  = $order->get_formatted_billing_address();
 $method   = $order->get_shipping_method();
 $pickup   = $order->has_shipping_method( 'local_pickup' ) || $order->has_shipping_method( 'pickup_location' );
+// Delivered where it's billed: one card, "Livraison et facturation", instead of the same address twice.
+$fields = array( 'first_name', 'last_name', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country' );
+$plain  = fn( array $a ) => array_map( fn( $k ) => strtolower( preg_replace( '/\s+/', '', (string) ( $a[ $k ] ?? '' ) ) ), $fields );
+$same   = $shipping && ! $pickup && $plain( $order->get_address( 'shipping' ) ) === $plain( $order->get_address( 'billing' ) );
 $totals   = $order->get_order_item_totals();
 $total    = $totals['order_total'] ?? null;
 unset( $totals['payment_method'], $totals['order_total'] );
@@ -61,6 +65,19 @@ $id = (int) $order->get_id();
 
 	<div class="order__grid">
 		<div class="order__addresses">
+			<?php if ( $same ) : ?>
+				<section class="panel">
+					<h2 class="panel__title"><?php esc_html_e( 'Livraison et facturation', 'safrozen' ); ?></h2>
+					<address class="address-block"><?php echo wp_kses_post( $shipping ); ?></address>
+					<?php if ( $method ) : ?>
+						<p class="order__method"><?php echo esc_html( $method ); ?></p>
+					<?php endif; ?>
+					<?php if ( $order->get_customer_note() ) : ?>
+						<p class="order__note"><?php echo esc_html( sprintf( __( 'Note : %s', 'safrozen' ), $order->get_customer_note() ) ); ?></p>
+					<?php endif; ?>
+					<p class="order__method"><?php echo esc_html( $order->get_billing_email() ); ?></p>
+				</section>
+			<?php else : ?>
 			<?php if ( $order->needs_shipping_address() || $shipping ) : ?>
 				<section class="panel">
 					<h2 class="panel__title"><?php echo esc_html( $pickup ? __( 'Cueillette', 'safrozen' ) : __( 'Livraison', 'safrozen' ) ); ?></h2>
@@ -82,6 +99,7 @@ $id = (int) $order->get_id();
 				<?php endif; ?>
 				<p class="order__method"><?php echo esc_html( $order->get_billing_email() ); ?></p>
 			</section>
+			<?php endif; ?>
 		</div>
 
 		<section class="summary panel" aria-labelledby="summary-<?php echo $id; // phpcs:ignore ?>">

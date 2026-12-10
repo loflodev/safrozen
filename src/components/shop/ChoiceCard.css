@@ -44,6 +44,15 @@
   accent-color: var(--orange-600);
 }
 
+/* With a detail line, the radio and the aside meet the first line, so a wrapped detail never leaves them floating. */
+.choice:has(.choice__detail) {
+  align-items: start;
+}
+
+.choice:has(.choice__detail) input {
+  margin-block: calc((1lh - 1.5rem) / 2);
+}
+
 .choice__text {
   display: grid;
   gap: var(--space-1);

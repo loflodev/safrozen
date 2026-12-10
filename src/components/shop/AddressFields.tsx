@@ -9,20 +9,27 @@ export default function AddressFields({
   prefix,
   field,
   section,
+  names = true,
 }: {
   prefix: 'billing' | 'shipping'
   field: (name: string) => FieldProps
   section: 'billing' | 'shipping'
+  /** The name fields too (the checkout asks the billing name with the contact details). */
+  names?: boolean
 }) {
   const ac = (token: string) => `section-${section} ${section} ${token}`
   const f = (n: string) => field(`${prefix}_${n}`)
   return (
     <div className="form-grid form-grid--2">
-      <Field label="Prénom" autoComplete={ac('given-name')} {...f('firstName')} />
-      <Field label="Nom" autoComplete={ac('family-name')} {...f('lastName')} />
-      <Field label="Adresse" full autoComplete={ac('address-line1')} {...f('address1')} />
-      <Field label="Appartement, bureau" optional full autoComplete={ac('address-line2')} {...f('address2')} />
-      <Field label="Ville" autoComplete={ac('address-level2')} {...f('city')} />
+      {names && (
+        <>
+          <Field label="Prénom" autoComplete={ac('given-name')} placeholder="Marie" {...f('firstName')} />
+          <Field label="Nom" autoComplete={ac('family-name')} placeholder="Tremblay" {...f('lastName')} />
+        </>
+      )}
+      <Field label="Adresse" full autoComplete={ac('address-line1')} placeholder="4520, boulevard Saint-Laurent" {...f('address1')} />
+      <Field label="Appartement, bureau" optional full autoComplete={ac('address-line2')} placeholder="App. 3" {...f('address2')} />
+      <Field label="Ville" autoComplete={ac('address-level2')} placeholder="Montréal" {...f('city')} />
       <Field as="select" label="Province" autoComplete={ac('address-level1')} {...f('province')}>
         {PROVINCES.map(([code, name]) => (
           <option key={code} value={code}>
@@ -34,6 +41,7 @@ export default function AddressFields({
         label="Code postal"
         autoComplete={ac('postal-code')}
         autoCapitalize="characters"
+        placeholder="H2T 1R2"
         help="Par exemple H2T 1R2"
         {...f('postcode')}
       />

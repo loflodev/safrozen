@@ -227,16 +227,6 @@
   min-height: 44px;
 }
 
-/* New tab (the address opens Google Maps): a small ↗ held to the last word by a
- * word joiner, so it never wraps alone and stays out of the accessible name. */
-.contact-row[target='_blank'] .contact-row__value::after {
-  content: '\2060' / '';
-  padding-inline-start: 1.25em;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8.5 7H17v8.5'/%3E%3C/svg%3E")
-    no-repeat right center / 0.9em;
-}
-
 .contact-row__label {
   color: var(--ink-soft);
   font-size: var(--text-sm);

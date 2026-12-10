@@ -25,7 +25,7 @@ do_action( 'woocommerce_checkout_before_terms_and_conditions' );
 				<input type="checkbox" name="terms" id="terms" class="input-checkbox"<?php checked( apply_filters( 'woocommerce_terms_is_checked_default', isset( $_POST['terms'] ) ), true ); // phpcs:ignore WooCommerce.Commenting.CommentHooks ?>>
 				<span>
 					<?php esc_html_e( 'J’accepte les', 'safrozen' ); ?>
-					<a class="link" href="<?php echo esc_url( get_permalink( wc_terms_and_conditions_page_id() ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'conditions générales de vente', 'safrozen' ); ?></a>.
+					<a class="link" href="<?php echo esc_url( get_permalink( wc_terms_and_conditions_page_id() ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'conditions générales de vente', 'safrozen' ); ?><span class="visually-hidden"> <?php esc_html_e( '(nouvel onglet)', 'safrozen' ); ?></span></a>.
 				</span>
 			</label>
 			<input type="hidden" name="terms-field" value="1">

@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { ArrowRightIcon } from '../components/icons'
-import AddressBlock from '../components/shop/AddressBlock'
-import AddressFields from '../components/shop/AddressFields'
+import { ArrowRightIcon, MailIcon, UserIcon } from '../components/icons'
+import AddressLookup from '../components/shop/AddressLookup'
+import RecapCard from '../components/shop/RecapCard'
 import CheckoutSteps from '../components/shop/CheckoutSteps'
 import ChoiceCard from '../components/shop/ChoiceCard'
 import ErrorSummary from '../components/shop/ErrorSummary'
@@ -10,11 +10,12 @@ import Field from '../components/shop/Field'
 import OrderSummary from '../components/shop/OrderSummary'
 import PageHeader from '../components/shop/PageHeader'
 import { useAccount } from '../shop/account'
-import { addressNames, addressRules, addressValues, toAddress } from '../shop/address'
+import { addressComplete, addressNames, addressRules, addressValues, toAddress, type AddressPrefix } from '../shop/address'
 import { useCart } from '../shop/cart'
 import { DELIVERY, PAYMENT } from '../shop/catalog'
 import { email, phone, useForm, type Validator } from '../shop/form'
 import { formatPrice, localDay } from '../shop/format'
+import { suggestEmail } from '../shop/emailHint'
 import { placeOrder } from '../shop/orders'
 import './Cart.css'
 import './Checkout.css'
@@ -22,6 +23,22 @@ import './Checkout.css'
 type Values = Record<string, string>
 
 const PAY_DELAY_MS = 900 // mock payment round trip
+
+// Step 1 as a conversation (checkoutFlow.ts in WordPress): one question at a time.
+const BLOCKS = ['names', 'contact', 'billing', 'delivery'] as const
+type Block = (typeof BLOCKS)[number]
+const BLOCK_FIELDS: Partial<Record<Block, string[]>> = {
+  names: ['billing_firstName', 'billing_lastName'],
+  contact: ['email', 'phone'],
+}
+
+// The address search is only on screen until an address is chosen (AddressLookup.tsx).
+const searchRule = (prefix: AddressPrefix): Validator<Values> => (value, all) =>
+  all[`${prefix}_mode`] !== 'search'
+    ? null
+    : value.trim()
+      ? 'Choisissez votre adresse dans la liste, ou saisissez-la à la main.'
+      : 'Saisissez votre adresse, puis choisissez-la dans la liste.'
 
 // Commande (WooCommerce's checkout) in three steps on one page: contact and
 // billing, delivery, payment. Each step validates before the next opens.
@@ -43,19 +60,29 @@ export default function Checkout() {
         phone: phone,
         ...addressRules<Values>('billing'),
         ...addressRules<Values>('shipping'),
+        billing_search: searchRule('billing'),
+        shipping_search: searchRule('shipping'),
+        sameAddress: (v: string) => (v ? null : 'Indiquez si nous livrons à cette adresse.'),
         terms: (v: string) => (v === 'oui' ? null : 'Acceptez les conditions générales de vente pour commander.'),
       }) as Record<string, Validator<Values>>,
     [],
   )
 
+  const billingSaved = addressValues('billing', user?.billing)
+  const shippingSaved = addressValues('shipping', user?.shipping)
   const form = useForm<Values>(
     {
       email: user?.email ?? '',
       phone: user?.billing?.phone ?? '',
-      ...addressValues('billing', user?.billing),
-      ...addressValues('shipping', user?.shipping),
+      ...billingSaved,
+      ...shippingSaved,
+      billing_mode: addressComplete('billing', billingSaved) ? 'card' : 'search',
+      shipping_mode: addressComplete('shipping', shippingSaved) ? 'card' : 'search',
+      billing_search: '',
+      shipping_search: '',
       delivery: 'standard',
-      sameAddress: 'oui',
+      // "Livrer à cette adresse ?" has no answer until the customer gives one.
+      sameAddress: '',
       note: '',
       payment: 'card',
       terms: '',
@@ -63,19 +90,62 @@ export default function Checkout() {
     rules,
   )
   const v = form.values
+  const [emailLeft, setEmailLeft] = useState(false)
+
+  // A name or contact block counts once confirmed; a returning customer's known answers start folded.
+  const [confirmed, setConfirmed] = useState<Set<Block>>(
+    () => new Set((['names', 'contact'] as const).filter((b) => BLOCK_FIELDS[b]!.every((n) => !rules[n] || !rules[n](form.values[n] ?? '', form.values)))),
+  )
+  const done = (b: Block) =>
+    b === 'billing'
+      ? v.billing_mode === 'card'
+      : b === 'delivery'
+        ? !!v.sameAddress && (v.sameAddress === 'oui' || v.shipping_mode === 'card')
+        : confirmed.has(b)
+  // The first unanswered block (-1 once all are): it is open; the ones after it wait.
+  const frontier = BLOCKS.findIndex((b) => !done(b))
+  // An answer moves focus to the next question, or to Continuer once all are answered.
+  const [answered, setAnswered] = useState(0)
+  useEffect(() => {
+    if (!answered) return
+    const at = BLOCKS[frontier]
+    const target = at ? document.querySelector<HTMLElement>(`[data-block="${at}"] input:not([type="hidden"])`) : document.querySelector<HTMLElement>('.checkout__actions .btn-chip')
+    target?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per answer
+  }, [answered])
+  const confirm = (b: Block) => {
+    const errors = form.validate(BLOCK_FIELDS[b] ?? [])
+    if (errors.length) return document.getElementById(errors[0].id)?.focus()
+    setConfirmed((c) => new Set(c).add(b))
+    setAnswered((n) => n + 1)
+  }
+  const reopen = (b: Block) => {
+    setConfirmed((c) => {
+      const next = new Set(c)
+      next.delete(b)
+      return next
+    })
+    setAnswered((n) => n + 1)
+  }
 
   // Once the order is placed the cart is cleared; don't bounce to /panier then.
   if (!cart.items.length && !placed) return <Navigate to="/panier" replace />
 
   const totals = cart.totals(v.delivery)
   const method = DELIVERY.find((d) => d.id === v.delivery)!
-  const needsShipping = v.delivery !== 'pickup' && v.sameAddress !== 'oui'
+  const otherAddress = v.sameAddress === 'non'
+  const addressStep = (prefix: AddressPrefix, withNames: boolean) => [
+    `${prefix}_search`,
+    ...(v[`${prefix}_mode`] === 'edit' ? addressNames(prefix).filter((n) => withNames || !/_(firstName|lastName)$/.test(n)) : []),
+  ]
 
+  // Step 1 holds the contact details and both addresses; step 2 the delivery method.
   const STEP_FIELDS = [
-    ['email', 'phone', ...addressNames('billing')],
-    needsShipping ? addressNames('shipping') : [],
+    ['email', 'phone', 'billing_firstName', 'billing_lastName', ...addressStep('billing', false), 'sameAddress', ...(otherAddress ? addressStep('shipping', true) : [])],
+    [],
     ['terms'],
   ]
+  const emailFix = emailLeft ? suggestEmail(v.email) : null
 
   const goTo = (n: number) => {
     setStep(n)
@@ -86,6 +156,10 @@ export default function Checkout() {
 
   const submitStep = (e: React.FormEvent) => {
     e.preventDefault()
+    if (paying) return
+    // Enter in an open name or contact block answers that block only.
+    const open = BLOCKS[frontier]
+    if (step === 0 && open && BLOCK_FIELDS[open]) return void confirm(open)
     const errors = form.validate(STEP_FIELDS[step])
     setSummary(errors)
     setAttempt((n) => n + 1)
@@ -101,7 +175,7 @@ export default function Checkout() {
         totals,
         coupon: cart.coupon,
         billing,
-        shipping: v.delivery === 'pickup' ? billing : needsShipping ? toAddress('shipping', v) : billing,
+        shipping: v.delivery !== 'pickup' && otherAddress ? toAddress('shipping', v) : billing,
         delivery: v.delivery,
         payment: v.payment,
         note: v.note.trim() || undefined,
@@ -114,6 +188,7 @@ export default function Checkout() {
   }
 
   const field = (name: string) => form.field(name)
+  const clearError = (name: string) => form.setErrors((er) => ({ ...er, [name]: undefined }))
 
   return (
     <main id="main" className="page checkout">
@@ -142,12 +217,167 @@ export default function Checkout() {
                 <h2 className="panel__title" tabIndex={-1} ref={stepRef}>
                   Vos coordonnées
                 </h2>
-                <div className="form-grid form-grid--2 checkout__group">
-                  <Field label="Adresse e-mail" type="email" autoComplete="email" inputMode="email" help="Pour la confirmation et le suivi de la commande." {...field('email')} />
-                  <Field label="Téléphone" type="tel" autoComplete="tel" inputMode="tel" help="Le livreur vous appelle à l'arrivée." {...field('phone')} />
+                <div className="flow">
+                  {BLOCKS.map((b, i) => {
+                    // Answered blocks stay as cards; the open one shows; the ones after it wait.
+                    if (!done(b) && i !== frontier) return null
+                    const enter = i === frontier ? ' flow__block--enter' : ''
+                    if (b === 'names')
+                      return (
+                        <section key={b} className={`flow__block${enter}`} data-block={b} aria-labelledby="block-names-title">
+                          {done(b) ? (
+                            <RecapCard
+                              icon={<UserIcon />}
+                              label="Commande au nom de"
+                              what="le nom"
+                              lines={[`${v.billing_firstName} ${v.billing_lastName}`.trim()]}
+                              onEdit={() => reopen(b)}
+                            />
+                          ) : (
+                            <>
+                              <h3 className="flow__question" id="block-names-title">
+                                À quel nom passons-nous la commande ?
+                              </h3>
+                              <div className="flow__edit">
+                                <div className="form-grid form-grid--2">
+                                  <Field label="Prénom" autoComplete="section-billing billing given-name" enterKeyHint="next" placeholder="Marie" {...field('billing_firstName')} />
+                                  <Field label="Nom" autoComplete="section-billing billing family-name" enterKeyHint="next" placeholder="Tremblay" {...field('billing_lastName')} />
+                                </div>
+                                <button type="button" className="btn-chip flow__ok" onClick={() => confirm(b)}>
+                                  Continuer
+                                  <ArrowRightIcon />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </section>
+                      )
+                    if (b === 'contact')
+                      return (
+                        <section key={b} className={`flow__block${enter}`} data-block={b} aria-labelledby="block-contact-title">
+                          {done(b) ? (
+                            <RecapCard icon={<MailIcon />} label="Pour vous joindre" what="le courriel et le téléphone" lines={[v.email, v.phone]} onEdit={() => reopen(b)} />
+                          ) : (
+                            <>
+                              <h3 className="flow__question" id="block-contact-title">
+                                Merci{v.billing_firstName.trim() ? ` ${v.billing_firstName.trim()}` : ''} ! Où pouvons-nous vous joindre ?
+                              </h3>
+                              <p className="flow__why">Votre courriel reçoit la confirmation et le suivi de la commande. Le livreur vous appelle à l’arrivée.</p>
+                              <div className="flow__edit">
+                                <div className="form-grid form-grid--2">
+                        <Field
+                          label="Adresse e-mail"
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          enterKeyHint="next"
+                          placeholder="nom@exemple.com"
+                          help={
+                            emailFix ? (
+                              <span aria-live="polite">
+                                Vouliez-vous dire{' '}
+                                <button
+                                  type="button"
+                                  className="link email-hint__apply"
+                                  onClick={() => {
+                                    form.set({ email: emailFix })
+                                    form.setErrors((er) => ({ ...er, email: undefined }))
+                                    document.getElementById('email')?.focus()
+                                  }}
+                                >
+                                  {emailFix}
+                                </button>{' '}
+                                ?
+                              </span>
+                            ) : (
+                              'Pour la confirmation et le suivi de la commande.'
+                            )
+                          }
+                          {...field('email')}
+                          onBlur={() => {
+                            field('email').onBlur()
+                            setEmailLeft(true)
+                          }}
+                        />
+                                  <Field label="Téléphone" type="tel" autoComplete="tel" inputMode="tel" enterKeyHint="next" placeholder="514 555-0142" {...field('phone')} />
+                                </div>
+                                <button type="button" className="btn-chip flow__ok" onClick={() => confirm(b)}>
+                                  Continuer
+                                  <ArrowRightIcon />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </section>
+                      )
+                    if (b === 'billing')
+                      return (
+                        <section key={b} className={`flow__block${enter}`} data-block={b} aria-labelledby="block-billing-title">
+                          {!done(b) && (
+                            <h3 className="flow__question" id="block-billing-title">
+                              Quelle est votre adresse de facturation ?
+                            </h3>
+                          )}
+                          <AddressLookup prefix="billing" values={v} field={field} set={form.set} validate={form.validate} clearError={clearError} onAnswered={() => setAnswered((n) => n + 1)} />
+                        </section>
+                      )
+                    return (
+                      <section key={b} className={`flow__block${enter}`} data-block={b}>
+                        <fieldset className="field segmented">
+                          <legend className="flow__question">Livrer à cette adresse ?</legend>
+                          <div className="segmented__options">
+                            {[
+                              ['oui', 'Oui'],
+                              ['non', 'Non'],
+                            ].map(([value, label], n) => (
+                              <label key={value} className="segmented__option">
+                                <input
+                                  type="radio"
+                                  name="sameAddress"
+                                  id={n === 0 ? 'sameAddress' : undefined}
+                                  value={value}
+                                  checked={v.sameAddress === value}
+                                  aria-invalid={form.errors.sameAddress ? true : undefined}
+                                  aria-describedby={form.errors.sameAddress ? 'sameAddress-error' : undefined}
+                                  onChange={() => {
+                                    // The recipient is the customer (name and phone) unless they say otherwise.
+                                    const fill = (k: string, from: string) => (v[k] ? {} : { [k]: from })
+                                    form.set({
+                                      sameAddress: value,
+                                      ...(value === 'non' ? { ...fill('shipping_firstName', v.billing_firstName), ...fill('shipping_lastName', v.billing_lastName) } : {}),
+                                    })
+                                    form.setErrors((er) => ({ ...er, sameAddress: undefined }))
+                                  }}
+                                />
+                                {label}
+                              </label>
+                            ))}
+                          </div>
+                          {form.errors.sameAddress && (
+                            <p className="field__error" id="sameAddress-error">
+                              {form.errors.sameAddress}
+                            </p>
+                          )}
+                        </fieldset>
+                        {otherAddress && (
+                          <>
+                            <h3 className="flow__question">À quelle adresse livrons-nous ?</h3>
+                            <AddressLookup
+                              prefix="shipping"
+                              values={v}
+                              field={field}
+                              set={form.set}
+                              validate={form.validate}
+                              clearError={clearError}
+                              onAnswered={() => setAnswered((n) => n + 1)}
+                              names
+                            />
+                          </>
+                        )}
+                      </section>
+                    )
+                  })}
                 </div>
-                <h3 className="form-subhead">Adresse de facturation</h3>
-                <AddressFields prefix="billing" section="billing" field={field} />
               </>
             )}
 
@@ -174,29 +404,6 @@ export default function Checkout() {
                     )
                   })}
                 </fieldset>
-
-                {v.delivery !== 'pickup' && (
-                  <>
-                    <label className="check">
-                      <input
-                        type="checkbox"
-                        checked={v.sameAddress === 'oui'}
-                        onChange={(e) => form.set({ sameAddress: e.target.checked ? 'oui' : '' })}
-                      />
-                      Livrer à mon adresse de facturation
-                    </label>
-                    {v.sameAddress === 'oui' ? (
-                      <div className="checkout__address">
-                        <AddressBlock address={toAddress('billing', v)} />
-                      </div>
-                    ) : (
-                      <>
-                        <h3 className="form-subhead">Adresse de livraison</h3>
-                        <AddressFields prefix="shipping" section="shipping" field={field} />
-                      </>
-                    )}
-                  </>
-                )}
 
                 <div className="checkout__group">
                   <Field
@@ -253,7 +460,7 @@ export default function Checkout() {
                     <span>
                       J'accepte les{' '}
                       <Link className="link" to="/cgv" target="_blank">
-                        conditions générales de vente
+                        conditions générales de vente<span className="visually-hidden"> (nouvel onglet)</span>
                       </Link>
                       .
                     </span>
@@ -267,20 +474,25 @@ export default function Checkout() {
               </>
             )}
 
-            <div className="checkout__actions">
+            {/* Step 1's Continuer waits until every question is answered. */}
+            <div className="checkout__actions" hidden={step === 0 && frontier !== -1}>
               {step > 0 && (
                 <button type="button" className="btn-ghost" onClick={() => goTo(step - 1)} disabled={paying}>
                   Retour
                 </button>
               )}
-              <button type="submit" className="btn-chip" aria-disabled={paying || undefined} disabled={paying}>
+              {/* Busy (§16): aria-disabled, never disabled, so focus stays on the button. */}
+              <button type="submit" className="btn-chip" aria-disabled={paying || undefined} data-loading={paying ? '' : undefined}>
                 {step < 2 ? (
                   <>
                     Continuer
                     <ArrowRightIcon />
                   </>
                 ) : paying ? (
-                  'Paiement en cours…'
+                  <>
+                    <span className="btn-spinner" aria-hidden="true" />
+                    Paiement en cours…
+                  </>
                 ) : (
                   <>
                     Payer {formatPrice(totals.total)}
