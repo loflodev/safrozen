@@ -131,6 +131,9 @@ require __DIR__ . '/places.php';
 // Combo products: packs the customer composes, sold from their flavours' stock.
 require __DIR__ . '/combos.php';
 
+// The brand every product title starts with (a locked prefix in the admin).
+require __DIR__ . '/brand.php';
+
 // Order statuses "Préparée" and "En livraison" (the customer's timeline).
 require __DIR__ . '/order-status.php';
 

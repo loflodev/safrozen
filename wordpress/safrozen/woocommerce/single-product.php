@@ -29,7 +29,10 @@ while ( have_posts() ) :
 	// A combo (safrozen-core/combos.php) is composed here instead of listing a fixed content.
 	$combo     = function_exists( 'safrozen_combo' ) ? safrozen_combo( $product ) : null;
 	$contents  = $combo ? array() : safrozen_lines( (string) safrozen_field( 'contents', $id ) );
-	$steps     = safrozen_lines( (string) safrozen_field( 'preparation', $id ) );
+	// Rich text (ACF wysiwyg). A value still in the old one-step-per-line form (no tags) prints as a numbered list.
+	$prep_raw  = (string) get_post_meta( $id, 'preparation', true );
+	$prep      = '' === trim( $prep_raw ) ? '' : ( wp_strip_all_tags( $prep_raw ) === $prep_raw ? '' : (string) safrozen_field( 'preparation', $id ) );
+	$steps     = $prep ? array() : safrozen_lines( $prep_raw );
 	$allergens = safrozen_list_lines( (string) safrozen_field( 'allergens', $id ) );
 	$rating    = safrozen_rating_summary();
 	$free_from = safrozen_free_from();
@@ -62,31 +65,11 @@ while ( have_posts() ) :
 <main id="main" class="page product">
 	<?php woocommerce_output_all_notices(); ?>
 	<div class="product__top">
-		<?php // Its own grid item: above the art under 900px, atop the buy column from 900px. ?>
+		<?php // Its own row, above the picture card and the buy column. ?>
 		<?php echo safrozen_crumbs( $crumbs, 'product__crumbs' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		<div class="product__media">
+		<?php // The picture and its facts in one card: the field on the left, the facts stacked on the right. ?>
+		<div class="product__media<?php echo $specs ? ' product__media--specs' : ''; ?>">
 			<?php echo safrozen_product_art( $product, 'product__art product-art--lifted', true, 'product' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		</div>
-
-		<div class="product__info">
-			<header class="page-header">
-				<div class="section__head page-header__head">
-					<h1 class="section__title"><?php echo esc_html( $name ); ?></h1>
-				</div>
-			</header>
-			<?php if ( $short ) : ?>
-				<div class="product__short"><?php echo $short; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-			<?php endif; ?>
-
-			<p class="price product__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
-
-			<?php if ( $rating ) : ?>
-				<a class="product__rating" href="<?php echo esc_url( home_url( '/#avis' ) ); ?>">
-					<span class="product__stars" aria-hidden="true"><?php echo str_repeat( safrozen_icon( 'star' ), 5 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-					<?php echo esc_html( trim( $rating[0] . ' / 5 · ' . $rating[1], ' ·' ) ); ?>
-				</a>
-			<?php endif; ?>
-
 			<?php if ( $specs ) : ?>
 				<?php // Fixed labels over the product's values (weight and nutrition facts). ?>
 				<ul class="product__specs" aria-label="<?php esc_attr_e( 'En bref', 'safrozen' ); ?>">
@@ -94,6 +77,35 @@ while ( have_posts() ) :
 						<li><span class="product__spec-label"><?php echo esc_html( $label ); ?></span> <?php echo esc_html( $value ); ?></li>
 					<?php endforeach; ?>
 				</ul>
+			<?php endif; ?>
+		</div>
+
+		<div class="product__info">
+			<?php
+			// The brand in Aclonica on its own line, still inside the <h1> ("Legim Express au Lalo" for readers and search).
+			$title = safrozen_product_title_parts( $name );
+			?>
+			<header class="page-header">
+				<h1 class="product__title">
+					<?php if ( $title['brand'] ) : ?>
+						<span class="product__brand"><?php echo esc_html( $title['brand'] ); ?></span>
+					<?php endif; ?>
+					<span class="product__name"><?php echo esc_html( $title['rest'] ); ?></span>
+				</h1>
+			</header>
+
+			<?php // Name, rating and price read as one group; the description follows. ?>
+			<?php if ( $rating ) : ?>
+				<a class="product__rating" href="<?php echo esc_url( home_url( '/#avis' ) ); ?>">
+					<span class="product__stars" aria-hidden="true"><?php echo str_repeat( safrozen_icon( 'star' ), 5 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+					<?php echo esc_html( trim( $rating[0] . ' / 5 · ' . $rating[1], ' ·' ) ); ?>
+				</a>
+			<?php endif; ?>
+
+			<p class="price product__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
+
+			<?php if ( $short ) : ?>
+				<div class="product__short"><?php echo $short; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<?php endif; ?>
 
 			<?php if ( $contents ) : ?>
@@ -180,7 +192,12 @@ while ( have_posts() ) :
 				<p><?php echo esc_html( safrozen_field( 'ingredients', $id ) ); ?></p>
 			</details>
 		<?php endif; ?>
-		<?php if ( $steps ) : ?>
+		<?php if ( $prep ) : ?>
+			<details>
+				<summary><?php esc_html_e( 'Préparation', 'safrozen' ); ?></summary>
+				<div class="product__text"><?php echo wp_kses_post( $prep ); ?></div>
+			</details>
+		<?php elseif ( $steps ) : ?>
 			<details>
 				<summary><?php esc_html_e( 'Préparation', 'safrozen' ); ?></summary>
 				<ol>

@@ -92,11 +92,13 @@
       "key": "field_sf_product_preparation",
       "label": "Préparation",
       "name": "preparation",
-      "type": "textarea",
-      "instructions": "Une étape par ligne.",
+      "type": "wysiwyg",
+      "instructions": "Mettez-la en forme librement : liste numérotée pour les étapes, paragraphe pour une note ou un titre.",
       "required": 0,
-      "rows": 5,
-      "new_lines": ""
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0
     },
     {
       "key": "field_sf_product_allergens",
@@ -227,5 +229,5 @@
   "instruction_placement": "label",
   "active": true,
   "show_in_rest": 0,
-  "modified": 1796895860
+  "modified": 1796927210
 }

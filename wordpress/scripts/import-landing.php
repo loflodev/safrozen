@@ -55,7 +55,7 @@ function lx_fields( array $values, $post_id ): void {
 
 // --- Products ----------------------------------------------------------------
 
-$prep = "Sortez la boîte du congélateur, sans la décongeler.\nVidez-la dans une casserole avec 125 ml d’eau.\nCouvrez et laissez mijoter 20 minutes à feu moyen, en remuant de temps en temps.\nAssaisonnez à votre goût et servez avec du riz blanc.";
+$prep = "<ol>\n<li>Sortez la boîte du congélateur, sans la décongeler.</li>\n<li>Videz-la dans une casserole avec 125 ml d’eau.</li>\n<li>Couvrez et laissez mijoter 20 minutes à feu moyen, en remuant de temps en temps.</li>\n<li>Assaisonnez à votre goût et servez avec du riz blanc.</li>\n</ol>";
 $allergens = 'Sans gluten. Préparé dans un atelier qui manipule des crustacés.';
 $fields = array(
 	'lalo'     => array( '#f4f9e9, #eef5de, #e8f2d1, #e2efc7, #dcebba', '#c9dca2' ),

@@ -26,7 +26,7 @@
   --color-hover: var(--terracotta-100);
   --band-veil: 0.85; /* tint opacity over the info band photo (every page) */
   --band-veil-phone: 0.94; /* same under 900px, where the photo sits behind the text */
-  --color-rule: var(--benefit-line); /* info pages' header edge only (user request) */
+  --color-rule: var(--benefit-line); /* info pages' header edge and the product facts' dividers only (user requests) */
   --color-focus: var(--orange-600);
 
   /*
@@ -96,7 +96,8 @@
   --text-lg: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
   --text-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem); /* card titles, prices, quotes */
   --text-wordmark: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
-  --text-wordmark-sm: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); /* Benefits story kicker */
+  --text-wordmark-sm: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); /* Benefits story kicker, the product page's brand line */
+  --text-heading: clamp(1.75rem, 1.35rem + 1.1vw, 2.5rem); /* the product page's <h1> */
   --text-title: clamp(2.25rem, 1.4rem + 2.2vw, 3.5rem); /* section titles below the hero */
   --text-display: clamp(2.75rem, 1.2rem + 5.4vw, 6rem);
 

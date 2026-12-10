@@ -406,6 +406,21 @@ img {
   font-variant-numeric: tabular-nums;
 }
 
+/* On sale: the old price small, light and finely struck; the new one stays the price, never
+   underlined (an underlined price reads as a link). Woo's screen-reader text names both. */
+.price del {
+  margin-right: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  text-decoration-thickness: 1px;
+}
+
+.price ins {
+  text-decoration: none;
+}
+
 /* Form fields (§17): label above, 52px control, help or error below. */
 .field {
   display: grid;

@@ -55,6 +55,20 @@ function safrozen_field_style( array $look ): string {
  * fixed here; the values are the product's weight / portions / ready fields
  * ("300 g / portion", "80", "8 g"). An empty field is left out.
  */
+/**
+ * A product title as the page sets it: the brand line ("Legim Express", safrozen-core's
+ * SAFROZEN_BRAND) and the rest, without a leading separator ("- Trio Économique" → "Trio
+ * Économique"). The brand is empty when the title doesn't start with it.
+ */
+function safrozen_product_title_parts( string $name ): array {
+	$brand = defined( 'SAFROZEN_BRAND' ) ? SAFROZEN_BRAND : 'Legim Express';
+	if ( 0 !== stripos( $name, $brand ) ) {
+		return array( 'brand' => '', 'rest' => $name );
+	}
+	$rest = preg_replace( '/^[\s\-–—:]+/u', '', substr( $name, strlen( $brand ) ) );
+	return '' === $rest ? array( 'brand' => '', 'rest' => $name ) : array( 'brand' => $brand, 'rest' => $rest );
+}
+
 function safrozen_product_specs( int $product_id ): array {
 	return array_filter(
 		array_map(

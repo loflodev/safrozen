@@ -27,12 +27,45 @@
 }
 
 /* The page header sits in the buy column: no lede column, no big gap. */
-.product__info .section__head {
-  display: block;
-  margin-bottom: 0;
+.product__info .page-header {
+  margin: 0;
 }
 
-/* The grid gap does the spacing under 900px; from 900px the crumbs sit atop the buy column. */
+/*
+ * The <h1>: the brand in Aclonica on its own line (its one weight, kept light by its size and
+ * the accent colour), then the product's own name, calmer than a section title so the price and
+ * the button stay in the first view.
+ */
+.product__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.product__brand {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-wordmark);
+  font-size: var(--text-wordmark-sm);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-accent-text);
+}
+
+/* Title, stars and price read as one group: the stars' 44px target already adds air around them. */
+.product__info .page-header + .product__rating {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.product__rating + .product__price {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+/* Their own row above the picture card and the buy column (the grid gap spaces them). */
 /* A grid item never shrinks below its content (min-width: auto): without this the one-line crumbs of
    a long product name stretched the column, and the page, past a phone's width instead of ending in "…". */
 .product__crumbs {
@@ -79,29 +112,128 @@
 
 .product__price {
   margin: 0;
-  font-size: var(--text-title);
-  line-height: 1;
+  line-height: 1.1;
+}
+
+/*
+ * The picture and its facts share one card (the white edge and the cards' lift): a square
+ * field panel on the left, the facts on the right. The facts' column is as tall as the
+ * picture and split into equal rows, each fact centred in its row (a small label over a
+ * large tabular value), with short dividers between them that stop before the edges
+ * (by request: the one rule on the product page).
+ */
+.product__media--specs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-xl);
+  background: var(--panel-ground);
+  box-shadow: /* taste-skill-ignore: the cards' lift, requested for the product picture */
+    0 2px 6px var(--card-shadow-near),
+    0 12px 28px var(--card-shadow-far);
+  animation: page-rise var(--dur-reveal) var(--ease-spring) both;
+}
+
+/* Inside the card the panel drops its own edge and lift; its corners follow the card's (40 − 8). */
+.product__media--specs .product__art {
+  aspect-ratio: 1 / 1;
+  border: 0;
+  border-radius: calc(var(--radius-xl) - var(--space-2));
+  box-shadow: none; /* taste-skill-ignore: removes the panel's own lift, the card carries it */
+  animation: none;
+}
+
+/* A box is drawn on a 2:1 canvas whose middle half is the box: in the square it's fitted
+   whole, then scaled so the box fills most of the width without its sides being cut. */
+.product__media--specs .product__art:not(.product-art--photo) img {
+  object-fit: contain;
+  scale: 1.7;
 }
 
 .product__specs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-  width: min(100%, 28rem);
-  margin: var(--space-2) 0 0;
-  padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-lg);
-  background: var(--panel-ground);
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+}
+
+.product__specs > * {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+
+/* The dividers: inset from both sides, in the quiet terracotta line. */
+.product__specs > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  height: 1px; /* taste-skill-ignore: dividers between the facts, by request */
+  background: var(--color-rule);
 }
 
 .product__specs dt {
   font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-text-muted);
 }
 
 .product__specs dd {
   margin: 0;
+  font-size: var(--text-xl);
   font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * Phones: the picture takes the card's full width (4:3, so title and price stay in the first
+ * view under it) and the facts become one row below it, still in the card: three equal
+ * columns with short upright dividers between them.
+ */
+@media (max-width: 599px) {
+  .product__media--specs {
+    grid-template-columns: 1fr;
+  }
+
+  .product__media--specs .product__art {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* At 4:3 the box's canvas covers the panel again, as on the shop cards. */
+  .product__media--specs .product__art:not(.product-art--photo) img {
+    object-fit: cover;
+    scale: none;
+  }
+
+  .product__specs {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    grid-auto-rows: auto;
+    padding: var(--space-4) 0 var(--space-3);
+  }
+
+  .product__specs > * + *::before {
+    top: var(--space-1);
+    right: auto;
+    bottom: var(--space-1);
+    left: 0;
+    width: 1px;
+    height: auto;
+  }
+
+  .product__specs dd {
+    font-size: var(--text-lg);
+  }
 }
 
 .product__subhead {
@@ -196,7 +328,9 @@
   line-height: 1.6;
 }
 
-.product__details ol {
+/* The steps' numbers sit inside the panel's padding, not on its edge: this must outweigh
+   `details > :not(summary)` above (same parts plus the element), or the list keeps 24px. */
+.product__details details > ol {
   padding-left: calc(var(--space-6) + var(--space-6));
 }
 
@@ -205,14 +339,15 @@
 }
 
 @media (min-width: 900px) {
+  /* Picture card and buy column share the frame evenly: the card stays under ~400px tall. */
   .product__top {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: 1fr 1fr;
     grid-template-rows: auto 1fr;
     grid-template-areas:
-      'media crumbs'
+      'crumbs crumbs'
       'media info';
     column-gap: var(--space-12);
-    row-gap: var(--space-4);
+    row-gap: var(--space-8);
     align-items: start;
   }
 

@@ -115,7 +115,9 @@ group('product', 'Legim : produit', [
     f('product', 'portions', 'Calories', 'text', placeholder='130'),
     f('product', 'ready', 'Fibres', 'text', placeholder='7 g'),
     f('product', 'ingredients', 'Ingrédients', 'textarea', rows=3, new_lines=''),
-    f('product', 'preparation', 'Préparation', 'textarea', rows=5, new_lines='', help='Une étape par ligne.'),
+    # Rich text like the description: numbered steps, paragraphs, bold, a note outside the list.
+    f('product', 'preparation', 'Préparation', 'wysiwyg', tabs='all', toolbar='basic', media_upload=0, delay=0,
+      help='Mettez-la en forme librement : liste numérotée pour les étapes, paragraphe pour une note ou un titre.'),
     f('product', 'allergens', 'Allergènes', 'textarea', rows=2, new_lines=''),
     f('product', 'contents', 'Contenu du pack', 'textarea', rows=3, new_lines='', help='Packs fixes seulement : une boîte par ligne. Un combo (ci-dessous) affiche son choix de saveurs à la place.'),
     # Combos (safrozen-core/combos.php): any product can be a pack the customer composes, sold from

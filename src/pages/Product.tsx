@@ -3,14 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowRightIcon, StarIcon, TruckIcon } from '../components/icons'
 import BuyBar from '../components/shop/BuyBar'
 import ComboPicker from '../components/shop/ComboPicker'
-import PageHeader, { Crumbs } from '../components/shop/PageHeader'
+import { Crumbs } from '../components/shop/PageHeader'
 import ProductArt from '../components/shop/ProductArt'
 import ProductCard from '../components/shop/ProductCard'
 import QuantityStepper from '../components/shop/QuantityStepper'
 import { bySlug, CATALOG, CATEGORIES } from '../shop/catalog'
 import { MAX_QTY, useCart } from '../shop/cart'
 import { comboAvailable, defaultMix, demand, mixError, type Mix } from '../shop/combo'
-import { formatPrice } from '../shop/format'
+import { formatPrice, titleParts } from '../shop/format'
 import { phone } from '../shop/phone'
 import NotFound from './NotFound'
 import './Product.css'
@@ -43,6 +43,7 @@ function Product({ slug }: { slug: string }) {
   const kinds = Object.values(mix).filter((n) => n > 0).length
   const missing = combo ? combo.size - boxes : 0
   const ready = !combo || (missing === 0 && kinds >= (combo.minKinds ?? 1))
+  const title = titleParts(item.name)
   const category = CATEGORIES.find((c) => c.id === item.category)!
   const related = CATALOG.filter((p) => p.id !== item.id).slice(0, 3)
   // Phones go on to the cart once it's added (§18); desktop stays, with the toast.
@@ -70,27 +71,9 @@ function Product({ slug }: { slug: string }) {
             { label: item.name },
           ]}
         />
-        <div className="product__media">
+        {/* The picture and its facts in one card: the field on the left, the facts stacked on the right. */}
+        <div className="product__media product__media--specs">
           <ProductArt item={item} size={2048} eager className="product__art product-art--lifted" />
-        </div>
-
-        <div className="product__info">
-          <PageHeader title={item.name} />
-          <p className="product__short">{item.short}</p>
-
-
-          <p className="price product__price">{formatPrice(item.price)}</p>
-
-          {/* TODO: real rating once reviews are collected (same as the landing's). */}
-          <Link className="product__rating" to="/#avis">
-            <span className="product__stars" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((s) => (
-                <StarIcon key={s} />
-              ))}
-            </span>
-            4,9 / 5 · 120 avis
-          </Link>
-
           <dl className="product__specs">
             <div>
               <dt>Poids</dt>
@@ -105,6 +88,31 @@ function Product({ slug }: { slug: string }) {
               <dd>{item.ready}</dd>
             </div>
           </dl>
+        </div>
+
+        <div className="product__info">
+          {/* The brand in Aclonica on its own line, still inside the <h1> ("Legim Express au Lalo" for readers and search). */}
+          <header className="page-header">
+            <h1 className="product__title">
+              {title.brand && <span className="product__brand">{title.brand}</span>}{' '}
+              <span className="product__name">{title.rest}</span>
+            </h1>
+          </header>
+
+          {/* Name, rating and price read as one group; the description follows. */}
+          {/* TODO: real rating once reviews are collected (same as the landing's). */}
+          <Link className="product__rating" to="/#avis">
+            <span className="product__stars" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((s) => (
+                <StarIcon key={s} />
+              ))}
+            </span>
+            4,9 / 5 · 120 avis
+          </Link>
+
+          <p className="price product__price">{formatPrice(item.price)}</p>
+
+          <p className="product__short">{item.short}</p>
 
           {!combo && item.contents && (
             <div className="product__contents">
