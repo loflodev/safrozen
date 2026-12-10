@@ -408,6 +408,11 @@ img {
   font: 500 var(--text-base) / 1.5 var(--font-body);
 }
 
+.field__control::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
 textarea.field__control {
   min-height: 8rem;
   padding: var(--space-3) var(--space-6);

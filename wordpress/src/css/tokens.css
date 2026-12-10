@@ -80,6 +80,7 @@
    * hues outside the brand family; they mark errors and success, never decorate.
    */
   --color-line: var(--ink-soft); /* field borders, 6.54:1 on the worst ground (UI ≥ 3:1) */
+  --color-placeholder: #766e6e; /* ink's hue, lighter than ink-soft: 4.97:1 on the white field, 4.66 on cream */
   --color-error: #b42318; /* 6.57 white / 6.17 cream / 5.34 terracotta-100 */
   --color-error-bg: #fdecea; /* error panel tint; ink 14.51, error 5.75 */
   --color-success: #2f6b2f; /* 6.43 white / 6.04 cream / 5.22 terracotta-100 */
@@ -120,6 +121,7 @@
   /* Shape */
   --radius-pill: 9999px;
   --radius-lg: 1.5rem;
+  --radius-md: 0.75rem; /* boxes nested in a padded panel: concentric with its corner, capped at half */
   --radius-xl: 2.5rem; /* large pictures (Benefits family photo) */
 
   /* Motion */

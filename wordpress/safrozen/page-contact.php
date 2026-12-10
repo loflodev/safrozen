@@ -28,7 +28,7 @@ $form    = (int) safrozen_field( 'form' );
 /** A row: the whole line is the tap target (chip icon, quiet label, value in ink). */
 $row = function ( string $href, string $icon, string $label, string $value, string $extra = '' ): void {
 	printf(
-		'<a class="contact-row" href="%s"%s><span class="contact-row__icon" aria-hidden="true">%s</span><span class="contact-row__text"><span class="contact-row__label">%s</span>%s</span></a>',
+		'<a class="contact-row" href="%s"%s><span class="contact-row__icon" aria-hidden="true">%s</span><span class="contact-row__text"><span class="contact-row__label">%s</span><span class="contact-row__value">%s</span></span></a>',
 		esc_url( $href ),
 		$extra, // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attributes below
 		safrozen_icon( $icon ), // phpcs:ignore WordPress.Security.EscapeOutput
@@ -129,7 +129,7 @@ get_header();
 					<p>
 						<?php
 						/* translators: %s: the sender's e-mail address. */
-						printf( esc_html__( 'Votre message est bien parti. Nous vous répondons à %s sous un jour ouvrable.', 'safrozen' ), '<strong data-sent-email></strong>' );
+						printf( esc_html__( 'Votre message est bien parti. Nous vous répondons à %s sous peu.', 'safrozen' ), '<strong data-sent-email></strong>' );
 						?>
 					</p>
 					<button type="button" class="btn-ghost" data-write-again><?php esc_html_e( 'Nouveau message', 'safrozen' ); ?></button>

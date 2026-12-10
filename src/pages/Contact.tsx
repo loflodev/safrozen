@@ -103,7 +103,7 @@ export default function Contact() {
               </span>
               <span className="contact-row__text">
                 <span className="contact-row__label">Appelez-nous</span>
-                +1 (438) 969 8712
+                <span className="contact-row__value">+1 (438) 969 8712</span>
               </span>
             </a>
             <a className="contact-row" href="mailto:infos@safrozen.com">
@@ -112,7 +112,7 @@ export default function Contact() {
               </span>
               <span className="contact-row__text">
                 <span className="contact-row__label">Écrivez-nous</span>
-                infos@safrozen.com
+                <span className="contact-row__value">infos@safrozen.com</span>
               </span>
             </a>
             <a className="contact-row" href={MAPS_URL} target="_blank" rel="noreferrer">
@@ -123,7 +123,7 @@ export default function Contact() {
                 <span className="contact-row__label">
                   Venez nous voir<span className="visually-hidden"> (itinéraire, nouvel onglet)</span>
                 </span>
-                {ADDRESS}
+                <span className="contact-row__value">{ADDRESS}</span>
               </span>
             </a>
           </address>
@@ -148,7 +148,7 @@ export default function Contact() {
               </h3>
               <p>
                 Votre message est bien parti. Nous vous répondons à <strong>{form.values.contact_email}</strong> sous
-                un jour ouvrable.
+                peu.
               </p>
               <button
                 type="button"
@@ -253,7 +253,7 @@ export default function Contact() {
                   </span>
                   <span className="contact-row__text">
                     <span className="contact-row__label">{label}</span>
-                    {handle}
+                    <span className="contact-row__value">{handle}</span>
                   </span>
                 </a>
               </li>

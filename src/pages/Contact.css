@@ -173,7 +173,7 @@
 /* A whole row is the tap target: chip-gradient icon, a quiet label, the value. */
 .contact-row {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: var(--space-4);
   min-height: 64px;
   margin: 0 calc(-1 * var(--space-3));
@@ -219,9 +219,22 @@
   }
 }
 
+/* Two lines centre on the 44px icon; a longer value runs on below it. */
 .contact-row__text {
   display: grid;
+  align-content: center;
   gap: 2px;
+  min-height: 44px;
+}
+
+/* New tab (the address opens Google Maps): a small ↗ held to the last word by a
+ * word joiner, so it never wraps alone and stays out of the accessible name. */
+.contact-row[target='_blank'] .contact-row__value::after {
+  content: '\2060' / '';
+  padding-inline-start: 1.25em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8.5 7H17v8.5'/%3E%3C/svg%3E")
+    no-repeat right center / 0.9em;
 }
 
 .contact-row__label {
@@ -232,7 +245,7 @@
 
 .contact__hours {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
   padding: var(--space-3) var(--space-4);
@@ -242,8 +255,10 @@
   font-size: var(--text-sm);
 }
 
+/* The clock sits centred on the first line, however the hours wrap. */
 .contact__hours svg {
   flex: none;
+  margin-block: calc((1lh - 20px) / 2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -258,13 +273,26 @@
   }
 }
 
+/*
+ * Inside the form, fields are groups: label → field → error 8px apart, fields 24px
+ * apart, so an error never reads as the next field's. Boxes nested in the panel
+ * (summary, notices, thanks) take --radius-md, concentric with its corner.
+ */
+.contact__form .form-grid {
+  row-gap: var(--space-6);
+}
+
+.contact__form .notice,
+.contact__sent {
+  border-radius: var(--radius-md);
+}
+
 /* Sent: the thanks panel takes the fields' place, in view and focused. */
 .contact__sent {
   display: grid;
   gap: var(--space-4);
   justify-items: start;
   padding: var(--space-6);
-  border-radius: var(--radius-lg);
   background: var(--color-success-bg);
   scroll-margin-top: calc(var(--nav-bottom) + var(--space-4));
   animation: contact-sent var(--dur-base) var(--ease-spring) both;
