@@ -58,8 +58,17 @@ $products = array_filter(
 					</div>
 				</div>
 				<div class="featured__copy">
+					<?php
+					// Showcase only (safrozen-core/showcase.php): no price, no link to its page; the button leads to a combo.
+					$showcase = function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( $product );
+					$combo_to = $showcase ? safrozen_showcase_combo( $product ) : null;
+					?>
 					<h3 class="featured__line featured__name" style="--j: 0">
-						<a class="featured__link" href="<?php echo esc_url( $product->get_permalink() ); ?>"><?php echo esc_html( $name ); ?></a>
+						<?php if ( $showcase ) : ?>
+							<?php echo esc_html( $name ); ?>
+						<?php else : ?>
+							<a class="featured__link" href="<?php echo esc_url( $product->get_permalink() ); ?>"><?php echo esc_html( $name ); ?></a>
+						<?php endif; ?>
 					</h3>
 					<p class="featured__line featured__text" style="--j: 1"><?php echo esc_html( wp_strip_all_tags( $product->get_short_description() ) ); ?></p>
 					<?php $specs = safrozen_product_specs( $id ); ?>
@@ -74,9 +83,18 @@ $products = array_filter(
 						</dl>
 					<?php endif; ?>
 					<div class="featured__line featured__buy" style="--j: 3">
-						<p class="featured__price"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></p>
+						<?php if ( ! $showcase ) : ?>
+							<p class="featured__price"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></p>
+						<?php endif; ?>
 						<?php $combo = function_exists( 'safrozen_combo' ) ? safrozen_combo( $product ) : null; ?>
-						<?php if ( $combo && $product->is_in_stock() ) : ?>
+						<?php if ( $showcase ) : ?>
+							<?php if ( $combo_to ) : ?>
+								<a class="btn-chip" href="<?php echo esc_url( $combo_to->get_permalink() ); ?>">
+									<?php echo esc_html( safrozen_combo_cta( $combo_to ) ); ?>
+									<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore ?>
+								</a>
+							<?php endif; ?>
+						<?php elseif ( $combo && $product->is_in_stock() ) : ?>
 							<?php // A combo needs its mix: the button opens its page, where it's composed. ?>
 							<a class="btn-chip" href="<?php echo esc_url( $product->get_permalink() ); ?>">
 								<?php echo esc_html( 3 === $combo['size'] ? __( 'Composer mon trio', 'safrozen' ) : sprintf( /* translators: %d: boxes */ __( 'Composer mes %d boîtes', 'safrozen' ), $combo['size'] ) ); ?>

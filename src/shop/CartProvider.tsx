@@ -26,6 +26,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       }),
       totals: (deliveryId) => computeTotals(state, deliveryId),
       add: (id, quantity = 1, mix) => {
+        const item = byId(id)
+        if (item?.showcase && !item.combo) return // sold only inside a combo
         dispatch({ type: 'add', id, quantity, mix })
         const name = byId(id)?.name
         // Phones confirm on the button or go on to the cart: the toast is desktop's.

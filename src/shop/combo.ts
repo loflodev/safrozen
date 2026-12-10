@@ -1,4 +1,4 @@
-import { byId, type CatalogItem } from './catalog'
+import { byId, CATALOG, type CatalogItem } from './catalog'
 
 // Combos (§18), as WordPress's safrozen-core/combos.php: a pack of exactly `size` boxes the
 // customer composes among its flavours, sold from the flavours' own stock.
@@ -77,3 +77,17 @@ export function mixError(item: CatalogItem, mix: Mix, qty: number, d: Record<str
   }
   return null
 }
+
+/** Shown but not sold alone (never a combo). */
+export const isShowcase = (item: CatalogItem) => !item.combo && !!item.showcase
+
+/** The combo a showcase item leads to: one that offers it, available ones first, then the smallest (the trio). */
+export function showcaseCombo(item: CatalogItem): CatalogItem | undefined {
+  return CATALOG.filter((c) => c.combo?.flavours.includes(item.id))
+    .map((c) => ({ c, rank: [comboAvailable(c) ? 0 : 1, c.combo!.size] }))
+    .sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1])[0]?.c
+}
+
+/** "Composer un trio" / "Composer mon trio" / "Composer un pack de 6". */
+export const comboCta = (combo: CatalogItem, mine = false) =>
+  combo.combo!.size === 3 ? (mine ? 'Composer mon trio' : 'Composer un trio') : `Composer ${mine ? 'mon' : 'un'} pack de ${combo.combo!.size}`

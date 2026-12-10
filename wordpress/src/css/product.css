@@ -239,6 +239,32 @@
   }
 }
 
+/* Showcase only: the combo panel in place of the price and the add form (ink on the tint, §1). */
+.product__showcase {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  width: min(100%, 32rem);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--terracotta-100);
+}
+
+.product__showcase-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.product__showcase p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.product__showcase .btn-chip {
+  margin-top: var(--space-1);
+}
+
 .product__subhead {
   margin: 0 0 var(--space-2);
   font-size: var(--text-base);

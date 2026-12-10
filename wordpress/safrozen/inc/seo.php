@@ -188,6 +188,10 @@ add_filter(
 				if ( isset( $entity['offers']['seller'] ) ) {
 					$data[ $key ]['offers']['seller'] = array( '@id' => home_url( '/#organization' ) );
 				}
+				// Showcase only (sold in a combo): no offer, so no price for search engines.
+				if ( is_singular( 'product' ) && function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( get_queried_object_id() ) ) {
+					unset( $data[ $key ]['offers'] );
+				}
 			} elseif ( str_ends_with( (string) ( $entity['@id'] ?? '' ), '#webpage' ) ) {
 				$webpage = $key;
 				// Rank Math takes the name from the <title>, entities and all ("&ndash;").
@@ -311,7 +315,7 @@ add_filter(
 	function ( $desc, $post ) {
 		$desc = (string) get_post_meta( $post->ID, 'rank_math_description', true ) ?: $desc;
 		$product = 'product' === $post->post_type && function_exists( 'wc_get_product' ) ? wc_get_product( $post ) : null;
-		if ( $product && '' !== $product->get_price() ) {
+		if ( $product && '' !== $product->get_price() && ! ( function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( $product ) ) ) {
 			$desc .= ' Prix : ' . html_entity_decode( wp_strip_all_tags( wc_price( (float) $product->get_price() ) ), ENT_QUOTES, 'UTF-8' ) . '.';
 		}
 		return $desc;

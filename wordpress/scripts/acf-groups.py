@@ -35,6 +35,7 @@ def block(name):
 
 
 COMBO_ON = [[{'field': 'field_sf_product_combo_enabled', 'operator': '==', 'value': '1'}]]
+COMBO_OFF = [[{'field': 'field_sf_product_combo_enabled', 'operator': '!=', 'value': '1'}]]
 
 products = dict(post_type=['product'], return_format='object', filters=['search'], elements=['featured_image'])
 
@@ -132,6 +133,9 @@ group('product', 'Legim : produit', [
       help='Facultatif. Ex. 2 : pas plus de 2 boîtes de la même saveur dans un combo. Vide : aucune limite.', conditional_logic=COMBO_ON),
     f('product', 'combo_min_kinds', 'Minimum de saveurs différentes', 'number', min=1, step=1,
       help='Facultatif. Ex. 2 : au moins 2 saveurs différentes dans un combo. Vide : une seule saveur suffit.', conditional_logic=COMBO_ON),
+    # Showcase only (safrozen-core/showcase.php): shown in the shop, sold only inside a combo.
+    f('product', 'showcase_only', 'Vitrine seulement (vendu en combo)', 'true_false', ui=1, default_value=0,
+      help='Le produit reste visible, sans prix ni ajout au panier ; on l’achète dans un combo. Sa carte mène au combo, et sa page aussi.', conditional_logic=COMBO_OFF),
 ], [[{'param': 'post_type', 'operator': '==', 'value': 'product'}]], CORE, position='normal')
 
 group('recipe', 'Legim : recette', [

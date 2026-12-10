@@ -24,7 +24,8 @@ $sizes = '(max-aspect-ratio: 5/4) calc(163vw - 100px), (min-width: 1376px) 1262p
 $slides = array_map(
 	fn( WP_Post $p ) => array(
 		'title' => safrozen_field( 'hero_title', $p->ID, get_the_title( $p ) ),
-		'url'   => get_permalink( $p ),
+		// A showcase-only flavour leads to its combo (safrozen-core/showcase.php).
+		'url'   => function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( $p->ID ) && ( $to = safrozen_showcase_combo( $p->ID ) ) ? $to->get_permalink() : get_permalink( $p ),
 		'look'  => safrozen_product_look( $p->ID ),
 		'box'   => (int) get_post_thumbnail_id( $p ),
 		'bg'    => (int) safrozen_field( 'background_image', $p->ID, 0 ),

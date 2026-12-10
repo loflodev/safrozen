@@ -9,7 +9,7 @@ import ProductCard from '../components/shop/ProductCard'
 import QuantityStepper from '../components/shop/QuantityStepper'
 import { bySlug, CATALOG, CATEGORIES } from '../shop/catalog'
 import { MAX_QTY, useCart } from '../shop/cart'
-import { comboAvailable, defaultMix, demand, mixError, type Mix } from '../shop/combo'
+import { comboAvailable, comboCta, defaultMix, demand, flavourName, isShowcase, mixError, showcaseCombo, type Mix } from '../shop/combo'
 import { formatPrice, titleParts } from '../shop/format'
 import { phone } from '../shop/phone'
 import NotFound from './NotFound'
@@ -37,6 +37,9 @@ function Product({ slug }: { slug: string }) {
   const combo = item.combo
   const cartDemand = demand(cart.lines)
   const soldOut = combo ? !comboAvailable(item) : item.stock === 0
+  // Showcase only: not sold alone, no price; a combo panel instead of the add form.
+  const showcase = isShowcase(item)
+  const comboTo = showcase ? showcaseCombo(item) : undefined
   const max = Math.min(MAX_QTY, item.stock)
   const inCart = cart.lines.filter((l) => l.id === item.id).reduce((n, l) => n + l.quantity, 0)
   const boxes = Object.values(mix).reduce((s, n) => s + n, 0)
@@ -110,7 +113,24 @@ function Product({ slug }: { slug: string }) {
             4,9 / 5 · 120 avis
           </Link>
 
-          <p className="price product__price">{formatPrice(item.price)}</p>
+          {!showcase && (
+            <p className="price product__price">
+              {item.regularPrice && item.regularPrice > item.price ? (
+                <>
+                  <del>
+                    <span className="visually-hidden">Le prix initial était : </span>
+                    {formatPrice(item.regularPrice)}
+                  </del>
+                  <ins>
+                    <span className="visually-hidden">Le prix actuel est : </span>
+                    {formatPrice(item.price)}
+                  </ins>
+                </>
+              ) : (
+                formatPrice(item.price)
+              )}
+            </p>
+          )}
 
           <p className="product__short">{item.short}</p>
 
@@ -125,6 +145,22 @@ function Product({ slug }: { slug: string }) {
             </div>
           )}
 
+          {showcase ? (
+            <div className="product__showcase">
+              <h2 className="product__showcase-title">Offert dans nos combos</h2>
+              {comboTo ? (
+                <>
+                  <p>Composez votre trio avec {flavourName(item)} et nos autres saveurs, au même prix.</p>
+                  <Link className="btn-chip" to={`/produit/${comboTo.slug}`}>
+                    {comboCta(comboTo, true)}
+                    <ArrowRightIcon />
+                  </Link>
+                </>
+              ) : (
+                <p>Bientôt dans un combo. Revenez nous voir !</p>
+              )}
+            </div>
+          ) : (
           <div className="product__buy">
             {soldOut ? (
               <p className="notice">Bientôt de retour. Cette boîte est en rupture de stock pour l'instant.</p>
@@ -155,6 +191,8 @@ function Product({ slug }: { slug: string }) {
               </>
             )}
           </div>
+          )}
+          {!showcase && (
           <p className="product__stock">
             {soldOut || combo ? '' : item.stock < 10 ? `Plus que ${item.stock} en stock. ` : 'En stock. '}
             {inCart > 0 && (
@@ -166,6 +204,7 @@ function Product({ slug }: { slug: string }) {
               </>
             )}
           </p>
+          )}
 
           <p className="product__delivery tint">
             <TruckIcon />
@@ -218,7 +257,7 @@ function Product({ slug }: { slug: string }) {
         </ul>
       </section>
 
-      {!soldOut && (
+      {!soldOut && !showcase && (
         <BuyBar
           label={item.name}
           price={formatPrice(item.price * (combo ? 1 : qty))}

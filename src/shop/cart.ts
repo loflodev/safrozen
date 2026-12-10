@@ -56,6 +56,9 @@ export const lineMax = (lines: CartLine[], line: CartLine) => clampQty(lines, li
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'add': {
+      // A showcase item is sold only inside a combo.
+      const item = byId(action.id)
+      if (item?.showcase && !item.combo) return state
       const key = lineKey(action.id, action.mix)
       const line = state.lines.find((l) => l.key === key)
       const quantity = clampQty(state.lines, key, action.id, action.mix, (line?.quantity ?? 0) + action.quantity)

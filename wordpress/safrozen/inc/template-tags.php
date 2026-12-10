@@ -69,6 +69,22 @@ function safrozen_product_title_parts( string $name ): array {
 	return '' === $rest ? array( 'brand' => '', 'rest' => $name ) : array( 'brand' => $brand, 'rest' => $rest );
 }
 
+/**
+ * A product's saving on sale, in whole percent (21 $ → 20 $ gives 5), or null when it isn't on sale.
+ * Under 100 $ a percentage reads as the bigger saving, so the cards show "−5 %" rather than "−1 $".
+ */
+function safrozen_sale_percent( WC_Product $product ): ?int {
+	if ( ! $product->is_on_sale() ) {
+		return null;
+	}
+	$regular = (float) $product->get_regular_price();
+	$sale    = (float) $product->get_sale_price();
+	if ( $regular <= 0 || $sale <= 0 || $sale >= $regular ) {
+		return null;
+	}
+	return max( 1, (int) round( ( $regular - $sale ) / $regular * 100 ) );
+}
+
 function safrozen_product_specs( int $product_id ): array {
 	return array_filter(
 		array_map(

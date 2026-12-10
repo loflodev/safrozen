@@ -2,8 +2,8 @@ import { Link } from 'react-router'
 import { useCart } from '../../shop/cart'
 import { phone, useAdded } from '../../shop/phone'
 import { formatPrice } from '../../shop/format'
-import type { CatalogItem } from '../../shop/catalog'
-import { comboAvailable } from '../../shop/combo'
+import { salePercent, type CatalogItem } from '../../shop/catalog'
+import { comboAvailable, comboCta, isShowcase, showcaseCombo } from '../../shop/combo'
 import { ArrowRightIcon, CheckIcon, PlusIcon } from '../icons'
 import ProductArt from './ProductArt'
 import './ProductCard.css'
@@ -14,18 +14,55 @@ export default function ProductCard({ item, onAdded }: { item: CatalogItem; onAd
   const cart = useCart()
   const { added, flash } = useAdded()
   const soldOut = item.combo ? !comboAvailable(item) : item.stock === 0
+  // Showcase only: no price, no link to its page; its button leads to a combo.
+  const showcase = isShowcase(item)
+  const comboTo = showcase ? showcaseCombo(item) : undefined
+  // On sale: a badge on the picture and both prices (a showcase item shows no price, so no badge either).
+  const sale = showcase ? null : salePercent(item)
   return (
-    <article className="product-card">
+    <article className={`product-card${showcase ? ' product-card--showcase' : ''}`}>
       <ProductArt item={item} className="product-card__art product-art--lifted" />
+      {sale && (
+        <p className="sale-badge">
+          <span className="visually-hidden">En promotion : </span>−{sale}&nbsp;%
+        </p>
+      )}
       <div className="product-card__body">
         <h3 className="product-card__name">
-          <Link to={`/produit/${item.slug}`}>{item.name}</Link>
+          {showcase ? item.name : <Link to={`/produit/${item.slug}`}>{item.name}</Link>}
         </h3>
         <p className="product-card__meta">
           {item.weight} · {item.portions} portions · prêt en {item.ready}
         </p>
+        {showcase ? (
+          <div className="product-card__buy product-card__buy--showcase">
+            {comboTo ? (
+              <Link className="btn-chip product-card__combo" to={`/produit/${comboTo.slug}`}>
+                {comboCta(comboTo)}
+                <ArrowRightIcon />
+              </Link>
+            ) : (
+              <p className="product-card__soldout">Bientôt en combo</p>
+            )}
+          </div>
+        ) : (
         <div className="product-card__buy">
-          <p className="price">{formatPrice(item.price)}</p>
+          <p className="price">
+            {sale && item.regularPrice ? (
+              <>
+                <del>
+                  <span className="visually-hidden">Le prix initial était : </span>
+                  {formatPrice(item.regularPrice)}
+                </del>
+                <ins>
+                  <span className="visually-hidden">Le prix actuel est : </span>
+                  {formatPrice(item.price)}
+                </ins>
+              </>
+            ) : (
+              formatPrice(item.price)
+            )}
+          </p>
           {soldOut ? (
             <p className="product-card__soldout">Bientôt de retour</p>
           ) : item.combo ? (
@@ -48,6 +85,7 @@ export default function ProductCard({ item, onAdded }: { item: CatalogItem; onAd
             </button>
           )}
         </div>
+        )}
       </div>
     </article>
   )

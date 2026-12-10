@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { byId } from '../shop/catalog'
+import { comboCta, isShowcase, showcaseCombo } from '../shop/combo'
 import { useCart } from '../shop/cart'
 import { phone } from '../shop/phone'
 import { formatPrice } from '../shop/format'
@@ -52,6 +53,9 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
   const cart = useCart()
   const navigate = useNavigate()
   const product = byId(item.id)!
+  // Showcase only: no price, no link to its page; the button leads to a combo.
+  const showcase = isShowcase(product)
+  const comboTo = showcase ? showcaseCombo(product) : undefined
 
   return (
     <li className="featured__row" ref={rowRef} style={{ '--i': index } as React.CSSProperties}>
@@ -73,9 +77,13 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
       </div>
       <div className="featured__copy">
         <h3 className="featured__line featured__name" style={{ '--j': 0 } as React.CSSProperties}>
-          <Link className="featured__link" to={`/produit/${product.slug}`}>
-            {item.name}
-          </Link>
+          {showcase ? (
+            item.name
+          ) : (
+            <Link className="featured__link" to={`/produit/${product.slug}`}>
+              {item.name}
+            </Link>
+          )}
         </h3>
         <p className="featured__line featured__text" style={{ '--j': 1 } as React.CSSProperties}>
           {item.text}
@@ -89,8 +97,15 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
           ))}
         </dl>
         <div className="featured__line featured__buy" style={{ '--j': 3 } as React.CSSProperties}>
-          <p className="featured__price">{formatPrice(product.price)}</p>
-          {product.combo ? (
+          {!showcase && <p className="featured__price">{formatPrice(product.price)}</p>}
+          {showcase ? (
+            comboTo && (
+              <Link className="btn-chip" to={`/produit/${comboTo.slug}`}>
+                {comboCta(comboTo)}
+                <ArrowRightIcon />
+              </Link>
+            )
+          ) : product.combo ? (
             // A combo is composed on its page.
             <Link className="btn-chip" to={`/produit/${product.slug}`}>
               {product.combo.size === 3 ? 'Composer mon trio' : `Composer mes ${product.combo.size} boîtes`}

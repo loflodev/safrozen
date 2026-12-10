@@ -30,7 +30,18 @@ export type CatalogItem = {
    * `stock` isn't used. Optional rules: at most `maxEach` of one flavour, at least `minKinds` kinds.
    */
   combo?: { size: number; flavours: string[]; maxEach?: number; minKinds?: number }
+  /** Shown but sold only inside a combo (WordPress: "Vitrine seulement", safrozen-core/showcase.php). */
+  showcase?: boolean
+  /** On sale: the price before the sale, in cents (WooCommerce's regular price; `price` is the sale price). */
+  regularPrice?: number
 }
+
+/** The saving on sale in whole percent (21 $ → 20 $ gives 5), or null (WordPress: safrozen_sale_percent()). */
+export const salePercent = (item: CatalogItem) =>
+  item.regularPrice && item.regularPrice > item.price ? Math.max(1, Math.round(((item.regularPrice - item.price) / item.regularPrice) * 100)) : null
+
+// TODO: mirrors WordPress's per-product "Vitrine seulement" switch; true shows the three legims as showcase only.
+export const SHOWCASE_DEMO = false
 
 const field = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const PREP = [
@@ -44,6 +55,7 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'lalo',
     slug: 'legim-au-lalo',
+    showcase: SHOWCASE_DEMO,
     category: 'plats',
     name: 'Legim Express au Lalo',
     short: "Feuilles de lalo, épinards et légumes du jardin, mijotés à l'haïtienne.",
@@ -65,6 +77,7 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'eggplant',
     slug: 'legim-a-l-aubergine',
+    showcase: SHOWCASE_DEMO,
     category: 'plats',
     name: "Legim Express à l'Aubergine",
     short: "Aubergine fondante, chou, carotte et tomate, mijotés à l'haïtienne.",
@@ -86,6 +99,7 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'chayotte',
     slug: 'legim-a-la-chayotte',
+    showcase: SHOWCASE_DEMO,
     category: 'plats',
     name: 'Legim Express à la Chayotte',
     short: 'Chayotte tendre, chou et carotte, le legim léger du dimanche.',
@@ -135,6 +149,7 @@ export const CATALOG: CatalogItem[] = [
     description:
       'Deux boîtes de chaque legim, de quoi préparer six soupers pour quatre. Se garde trois mois au congélateur.',
     price: 6499,
+    regularPrice: 7499, // TODO: mock sale, to show the badge
     weight: '6 × 500 g',
     portions: '24',
     ready: '20 min',

@@ -211,6 +211,25 @@
           }
         ]
       ]
+    },
+    {
+      "key": "field_sf_product_showcase_only",
+      "label": "Vitrine seulement (vendu en combo)",
+      "name": "showcase_only",
+      "type": "true_false",
+      "instructions": "Le produit reste visible, sans prix ni ajout au panier ; on l’achète dans un combo. Sa carte mène au combo, et sa page aussi.",
+      "required": 0,
+      "ui": 1,
+      "default_value": 0,
+      "conditional_logic": [
+        [
+          {
+            "field": "field_sf_product_combo_enabled",
+            "operator": "!=",
+            "value": "1"
+          }
+        ]
+      ]
     }
   ],
   "location": [
@@ -229,5 +248,5 @@
   "instruction_placement": "label",
   "active": true,
   "show_in_rest": 0,
-  "modified": 1796927210
+  "modified": 1796930157
 }

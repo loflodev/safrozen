@@ -40,6 +40,9 @@ while ( have_posts() ) :
 	$simple    = $product->is_type( 'simple' );
 	$sold_out  = ! $product->is_in_stock();
 	$can_buy   = $simple && $product->is_purchasable() && ! $sold_out;
+	// Showcase only (safrozen-core/showcase.php): not sold alone (it isn't purchasable), no price; a combo panel instead.
+	$showcase  = function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( $product );
+	$combo_to  = $showcase ? safrozen_showcase_combo( $product ) : null;
 	$max       = $product->get_max_purchase_quantity();
 	$max       = $max > 0 ? min( $max, SAFROZEN_MAX_QTY ) : SAFROZEN_MAX_QTY;
 	$stock     = $product->managing_stock() ? (int) $product->get_stock_quantity() : null;
@@ -102,7 +105,9 @@ while ( have_posts() ) :
 				</a>
 			<?php endif; ?>
 
-			<p class="price product__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
+			<?php if ( ! $showcase ) : ?>
+				<p class="price product__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
+			<?php endif; ?>
 
 			<?php if ( $short ) : ?>
 				<div class="product__short"><?php echo $short; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
@@ -119,7 +124,26 @@ while ( have_posts() ) :
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $sold_out ) : ?>
+			<?php if ( $showcase ) : ?>
+				<?php // Not sold alone: the way to have it is a combo. ?>
+				<div class="product__showcase">
+					<h2 class="product__showcase-title"><?php esc_html_e( 'Offert dans nos combos', 'safrozen' ); ?></h2>
+					<?php if ( $combo_to ) : ?>
+						<p>
+							<?php
+							/* translators: %s: flavour ("Lalo") */
+							echo esc_html( sprintf( __( 'Composez votre trio avec %s et nos autres saveurs, au même prix.', 'safrozen' ), safrozen_flavour_name( $product ) ) );
+							?>
+						</p>
+						<a class="btn-chip" href="<?php echo esc_url( $combo_to->get_permalink() ); ?>">
+							<?php echo esc_html( safrozen_combo_cta( $combo_to, true ) ); ?>
+							<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</a>
+					<?php else : ?>
+						<p><?php esc_html_e( 'Bientôt dans un combo. Revenez nous voir !', 'safrozen' ); ?></p>
+					<?php endif; ?>
+				</div>
+			<?php elseif ( $sold_out ) : ?>
 				<p class="notice product__buy"><?php esc_html_e( 'Bientôt de retour. Cette boîte est en rupture de stock pour l’instant.', 'safrozen' ); ?></p>
 			<?php elseif ( $can_buy ) : ?>
 				<form class="product__buy<?php echo $combo ? ' product__buy--combo' : ''; ?>" id="add-form-<?php echo (int) $id; ?>" method="post" action="<?php echo esc_url( $product->get_permalink() ); ?>" data-add-form="<?php echo (int) $id; ?>" data-product-name="<?php echo esc_attr( $name ); ?>" data-cart-url="<?php echo esc_url( wc_get_cart_url() ); ?>"<?php echo $combo ? ' data-combo="' . (int) $combo['size'] . '" data-min-kinds="' . (int) $combo['min_kinds'] . '"' : ''; ?>>
@@ -144,6 +168,7 @@ while ( have_posts() ) :
 				<div class="product__buy"><?php woocommerce_template_single_add_to_cart(); ?></div>
 			<?php endif; ?>
 
+			<?php if ( ! $showcase ) : ?>
 			<p class="product__stock" data-in-cart="<?php echo (int) $in_cart; ?>">
 				<?php
 				if ( ! $sold_out && null !== $stock ) {
@@ -159,6 +184,7 @@ while ( have_posts() ) :
 					<a class="link" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Voir le panier', 'safrozen' ); ?></a>
 				</span>
 			</p>
+			<?php endif; ?>
 
 			<p class="product__delivery tint">
 				<?php echo safrozen_icon( 'truck' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
