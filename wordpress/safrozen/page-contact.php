@@ -13,6 +13,7 @@
 defined( 'ABSPATH' ) || exit;
 
 wp_enqueue_style( 'safrozen-contact' );
+wp_enqueue_script_module( 'safrozen-contact' );
 
 $address = (string) safrozen_option( 'contact_address' );
 $phone   = (string) safrozen_option( 'contact_phone' );
@@ -113,10 +114,27 @@ get_header();
 		<section class="panel contact__form" aria-labelledby="contact-form-title">
 			<h2 class="panel__title" id="contact-form-title"><?php esc_html_e( 'Envoyez-nous un message', 'safrozen' ); ?></h2>
 			<?php
-			if ( $form && shortcode_exists( 'contact-form-7' ) ) {
+			if ( $form && shortcode_exists( 'contact-form-7' ) ) :
 				echo do_shortcode( sprintf( '[contact-form-7 id="%d" html_class="contact-form" html_title="%s"]', $form, esc_attr__( 'Envoyez-nous un message', 'safrozen' ) ) );
-			}
-			?>
+				?>
+				<?php /* Shown by contact.ts once the message is sent, in place of the fields. */ ?>
+				<div class="contact__sent" hidden>
+					<span class="contact__sent-icon" aria-hidden="true"><?php echo safrozen_icon( 'check', array( 'width' => 28, 'height' => 28 ) ); // phpcs:ignore ?></span>
+					<h3 class="contact__sent-title" tabindex="-1">
+						<?php
+						/* translators: %s: the sender's first name. */
+						printf( esc_html__( 'Merci, %s !', 'safrozen' ), '<span data-sent-name></span>' );
+						?>
+					</h3>
+					<p>
+						<?php
+						/* translators: %s: the sender's e-mail address. */
+						printf( esc_html__( 'Votre message est bien parti. Nous vous répondons à %s sous un jour ouvrable.', 'safrozen' ), '<strong data-sent-email></strong>' );
+						?>
+					</p>
+					<button type="button" class="btn-ghost" data-write-again><?php esc_html_e( 'Nouveau message', 'safrozen' ); ?></button>
+				</div>
+			<?php endif; ?>
 		</section>
 
 		<section class="panel contact__social" aria-labelledby="contact-social-title">

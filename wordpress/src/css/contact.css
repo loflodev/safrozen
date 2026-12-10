@@ -296,11 +296,98 @@
   font-weight: 700;
 }
 
+/* contact.ts puts the error summary on top; CF7's line under the button would repeat it. */
+.wpcf7 .contact-form.invalid .wpcf7-response-output,
+.contact-form [data-error-summary]:empty {
+  display: none;
+}
+
+/* Near its limit, the message's length shows under it. */
+.contact__count {
+  margin-top: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Sent (contact.ts): the thanks panel takes the fields' place, in view and
+ * focused. Without the script CF7's own thanks line stays, in the success tint.
+ */
 .wpcf7 .contact-form.sent .wpcf7-response-output {
   background: var(--color-success-bg);
 }
 
-.contact-form.sent .form-grid,
-.contact-form.sent .contact__submit {
+.contact__form[data-sent] .wpcf7 {
   display: none;
+}
+
+.contact__sent {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-success-bg);
+  scroll-margin-top: calc(var(--nav-bottom) + var(--space-4));
+  animation: contact-sent var(--dur-base) var(--ease-spring) both;
+}
+
+.contact__sent[hidden] {
+  display: none;
+}
+
+.contact__sent-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-chip); /* taste-skill-ignore: brand chip icon (§16) */
+  color: var(--color-on-chip);
+}
+
+.contact__sent-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.contact__sent-title:focus {
+  outline: none;
+}
+
+.contact__sent p {
+  margin: 0;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+.contact__sent .btn-ghost {
+  justify-self: stretch;
+}
+
+@media (min-width: 600px) {
+  .contact__sent .btn-ghost {
+    justify-self: start;
+  }
+}
+
+@keyframes contact-sent {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__sent {
+    animation-name: contact-sent-fade;
+  }
+
+  @keyframes contact-sent-fade {
+    from {
+      opacity: 0;
+    }
+  }
 }

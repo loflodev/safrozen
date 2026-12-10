@@ -132,6 +132,7 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-reveal: 900ms;
   --dur-bob: 1.6s; /* hero box idle bob while hovered: one up-and-down */
+  --dur-spin: 800ms; /* a busy button's ring: one turn */
   /* Benefits parallax: each layer's travel either side of rest (--par -1..1). */
   --par-collage: 60px;
   --par-texture: 90px;

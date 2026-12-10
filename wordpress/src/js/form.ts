@@ -7,7 +7,7 @@
  * links each error to its field. The server checks everything again.
  */
 
-export type Control = HTMLInputElement | HTMLSelectElement
+export type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const POSTCODE = /^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/

@@ -25,7 +25,7 @@ export default defineConfig({
         editor: resolve(here, 'src/css/editor.css'),
         shop: resolve(here, 'src/css/shop.css'),
         info: resolve(here, 'src/js/info.ts'),
-        contact: resolve(here, 'src/css/contact.css'),
+        contact: resolve(here, 'src/js/contact.ts'),
         'recipes-page': resolve(here, 'src/css/recipes-page.css'),
         locator: resolve(here, 'src/js/locator.ts'),
         account: resolve(here, 'src/js/account.ts'),

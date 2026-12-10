@@ -277,10 +277,55 @@ img {
   transition-duration: var(--dur-press);
 }
 
-.btn-chip[aria-disabled='true'],
+.btn-chip[aria-disabled='true']:not([data-loading]),
 .btn-chip:disabled {
   cursor: progress;
   opacity: 0.7;
+}
+
+/*
+ * Busy (busy.ts): a request is running. Full opacity keeps the white label at
+ * ≥ 4.6:1 on the chip gradient; a ring spins in place of the arrow, and the
+ * hover pill, arrow nudge and press scale stand still.
+ */
+.btn-chip[data-loading] {
+  cursor: progress;
+}
+
+.btn-chip[data-loading]::before {
+  opacity: 0;
+}
+
+.btn-chip[data-loading]:active {
+  transform: none;
+}
+
+.btn-spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin var(--dur-spin) linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes btn-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-spinner {
+    animation: btn-pulse calc(var(--dur-spin) * 2) ease-in-out infinite;
+  }
 }
 
 /*

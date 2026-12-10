@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
   ArrowRightIcon,
+  CheckIcon,
   ClockIcon,
   FacebookIcon,
   InstagramIcon,
@@ -21,6 +22,7 @@ import './Contact.css'
 const SUBJECTS = ['Une commande', 'La livraison', 'Nos produits', 'Trouver un magasin', 'Devenir partenaire', 'Autre chose']
 const SEND_MS = 700 // mock round trip
 const STORE_LOCATOR = '/points-de-vente'
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // TODO: real contact details and profile URLs (same as the footer).
 const ADDRESS = 'Québec, Canada H1L 3A9'
@@ -47,6 +49,14 @@ export default function Contact() {
   const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const sentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sent = sentRef.current
+    if (state !== 'sent' || !sent) return
+    sent.querySelector('h3')?.focus({ preventScroll: true })
+    sent.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }, [state])
   const chayotte = PRODUCTS.find((p) => p.id === 'chayotte')!
 
   return (
@@ -124,13 +134,34 @@ export default function Contact() {
         </section>
 
         {state === 'sent' ? (
-          <div className="panel contact__form" role="status">
-            <h2 className="panel__title">Merci, {form.values.name.trim().split(' ')[0]} !</h2>
-            <p>Votre message est bien parti. Nous vous répondons à {form.values.contact_email} sous un jour ouvrable.</p>
-            <Link className="btn-ghost" to={STORE_LOCATOR}>
-              Trouver un magasin
-            </Link>
-          </div>
+          <section className="panel contact__form" aria-labelledby="contact-form-title">
+            <h2 className="panel__title" id="contact-form-title">
+              Envoyez-nous un message
+            </h2>
+            {/* The thanks takes the fields' place, in view and focused (contact.ts in WordPress). */}
+            <div className="contact__sent" ref={sentRef}>
+              <span className="contact__sent-icon" aria-hidden="true">
+                <CheckIcon width={28} height={28} />
+              </span>
+              <h3 className="contact__sent-title" tabIndex={-1}>
+                Merci, {form.values.name.trim().split(/\s+/)[0]} !
+              </h3>
+              <p>
+                Votre message est bien parti. Nous vous répondons à <strong>{form.values.contact_email}</strong> sous
+                un jour ouvrable.
+              </p>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  form.set({ message: '' })
+                  setState('idle')
+                }}
+              >
+                Nouveau message
+              </button>
+            </div>
+          </section>
         ) : (
           <form
             className="panel contact__form"
@@ -138,6 +169,7 @@ export default function Contact() {
             noValidate
             onSubmit={(e) => {
               e.preventDefault()
+              if (state === 'sending') return
               const errors = form.validate()
               setSummary(errors)
               setAttempt((n) => n + 1)
@@ -183,10 +215,28 @@ export default function Contact() {
                 {...form.field('message')}
               />
             </div>
-            <button type="submit" className="btn-chip contact__submit" disabled={state === 'sending'}>
-              {state === 'sending' ? 'Envoi…' : 'Envoyer le message'}
-              {state !== 'sending' && <ArrowRightIcon />}
+            {/* Busy (CLAUDE.md §16): aria-disabled, never disabled, so focus stays on the button. */}
+            <button
+              type="submit"
+              className="btn-chip contact__submit"
+              aria-disabled={state === 'sending' || undefined}
+              data-loading={state === 'sending' ? '' : undefined}
+            >
+              {state === 'sending' ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  Envoi en cours…
+                </>
+              ) : (
+                <>
+                  Envoyer le message
+                  <ArrowRightIcon />
+                </>
+              )}
             </button>
+            <p className="visually-hidden" aria-live="polite">
+              {state === 'sending' ? 'Envoi en cours…' : ''}
+            </p>
           </form>
         )}
 

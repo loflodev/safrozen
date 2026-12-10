@@ -60,7 +60,8 @@
   display: none;
 }
 
-.wpcf7-form.submitting [type='submit'] {
+/* Forms without busy.ts (the newsletter) only dim while CF7 sends. */
+.wpcf7-form.submitting [type='submit']:not([data-loading]) {
   cursor: progress;
   opacity: 0.7;
 }
