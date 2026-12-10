@@ -316,6 +316,38 @@ function safrozen_same_address_choice(): string {
 	return in_array( $choice, array( '0', '1' ), true ) ? $choice : '';
 }
 
+/**
+ * Réglages Safrozen › "Moyens de paiement masqués à la commande" (safrozen-core): the
+ * payment method ids to leave out for now. Read raw, like safrozen_standard_only().
+ */
+function safrozen_hidden_payments(): array {
+	$ids = get_option( 'options_hidden_payments', array() ); // ACF keeps the options page as options_{name}.
+	return is_array( $ids ) ? array_map( 'strval', $ids ) : array();
+}
+
+/*
+ * The payment methods offered: the hidden ones step aside (never all of them, so the
+ * checkout always has a way to pay), and the card comes first. WooCommerce selects the
+ * first method for a customer who hasn't chosen yet, so once Square is set up the card
+ * is the default, whatever order the WooCommerce page lists the methods in.
+ */
+add_filter(
+	'woocommerce_available_payment_gateways',
+	function ( array $gateways ) {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return $gateways;
+		}
+		$offered = array_diff_key( $gateways, array_flip( safrozen_hidden_payments() ) );
+		if ( $offered ) {
+			$gateways = $offered;
+		}
+		if ( isset( $gateways['square_credit_card'] ) ) {
+			$gateways = array( 'square_credit_card' => $gateways['square_credit_card'] ) + $gateways;
+		}
+		return $gateways;
+	}
+);
+
 // "Payer 45,98 $": the button carries the total, refreshed with the payment block.
 add_filter(
 	'woocommerce_order_button_text',

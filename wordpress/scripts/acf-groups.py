@@ -158,6 +158,10 @@ group('options', 'Réglages Safrozen', [
     f('options', 'privacy_officer_role', 'Fonction du responsable', 'text'),
     f('options', 'delivery_standard_only', 'Livraison standard seulement', 'true_false', ui=1, default_value=1,
       help='Masque la livraison express et la cueillette à la commande. Ces modes restent réglés dans WooCommerce › Réglages › Expédition : décochez pour les réafficher.'),
+    # Choices filled live from WooCommerce's payment methods (safrozen-core.php, acf/load_field).
+    f('options', 'hidden_payments', 'Moyens de paiement masqués à la commande', 'checkbox', choices={}, layout='vertical',
+      return_format='value', allow_custom=0, toggle=0,
+      help='Cochez un moyen de paiement pour le retirer de la commande pour un temps ; décochez pour le remettre. Ses réglages WooCommerce ne changent pas. Au moins un moyen reste toujours proposé.'),
     f('options', 'google_geocoding_key', 'Clé API Google (Geocoding)', 'password',
       help='Situe les codes postaux de la page Points de vente. Utilisée seulement par le serveur, jamais montrée aux visiteurs. Dans Google Cloud, limitez-la à l’API Geocoding et à l’adresse IP du serveur. Vide : OpenStreetMap (moins de codes connus).'),
 ], [[{'param': 'options_page', 'operator': '==', 'value': 'reglages-safrozen'}]], CORE)

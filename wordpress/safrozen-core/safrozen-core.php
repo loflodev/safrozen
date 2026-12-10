@@ -101,6 +101,27 @@ add_filter(
 // ACF Pro is updated by hand: no update checks against ACF's server (and none of its "View details" warnings).
 add_filter( 'acf/settings/show_updates', '__return_false' );
 
+// Réglages Safrozen › "Moyens de paiement masqués": the choices are WooCommerce's payment
+// methods that are switched on, read live, so a method set up later (Square) appears by itself.
+add_filter(
+	'acf/load_field/name=hidden_payments',
+	function ( array $field ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+			return $field;
+		}
+		$field['choices'] = array();
+		foreach ( WC()->payment_gateways()->payment_gateways() as $id => $gateway ) {
+			if ( 'yes' !== $gateway->enabled ) {
+				continue;
+			}
+			$title  = wp_strip_all_tags( $gateway->get_title() );
+			$method = wp_strip_all_tags( $gateway->get_method_title() );
+			$field['choices'][ $id ] = $method && $method !== $title ? "$title ($method)" : $title;
+		}
+		return $field;
+	}
+);
+
 // Postal code look-ups for the store locator (/wp-json/legim/v1/geocode).
 require __DIR__ . '/geocode.php';
 

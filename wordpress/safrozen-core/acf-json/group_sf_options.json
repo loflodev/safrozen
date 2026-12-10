@@ -104,6 +104,19 @@
       "default_value": 1
     },
     {
+      "key": "field_sf_options_hidden_payments",
+      "label": "Moyens de paiement masqués à la commande",
+      "name": "hidden_payments",
+      "type": "checkbox",
+      "instructions": "Cochez un moyen de paiement pour le retirer de la commande pour un temps ; décochez pour le remettre. Ses réglages WooCommerce ne changent pas. Au moins un moyen reste toujours proposé.",
+      "required": 0,
+      "choices": {},
+      "layout": "vertical",
+      "return_format": "value",
+      "allow_custom": 0,
+      "toggle": 0
+    },
+    {
       "key": "field_sf_options_google_geocoding_key",
       "label": "Clé API Google (Geocoding)",
       "name": "google_geocoding_key",
@@ -128,5 +141,5 @@
   "instruction_placement": "label",
   "active": true,
   "show_in_rest": 0,
-  "modified": 1796885506
+  "modified": 1796887487
 }

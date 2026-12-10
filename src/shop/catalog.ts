@@ -180,6 +180,13 @@ export const PAYMENT = [
   { id: 'cod', label: 'Paiement à la livraison', detail: 'Carte ou comptant, à la porte' },
 ]
 
+// Réglages Safrozen › "Moyens de paiement masqués à la commande" (WordPress): these ids
+// aren't offered for now. The card stays first (the default); never all are hidden.
+// TODO: mirrors the WordPress setting.
+export const PAYMENT_HIDDEN: string[] = []
+const shown = PAYMENT.filter((p) => !PAYMENT_HIDDEN.includes(p.id))
+export const PAYMENT_OFFERED = shown.length ? shown : PAYMENT
+
 // TODO: coupons until the store's are known.
 export const COUPONS: Record<string, { label: string; percent: number }> = {
   BIENVENUE10: { label: '10 % sur la première commande', percent: 10 },

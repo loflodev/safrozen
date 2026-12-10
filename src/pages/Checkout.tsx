@@ -12,7 +12,7 @@ import PageHeader from '../components/shop/PageHeader'
 import { useAccount } from '../shop/account'
 import { addressComplete, addressNames, addressRules, addressValues, toAddress, type AddressPrefix } from '../shop/address'
 import { useCart } from '../shop/cart'
-import { DELIVERY, DELIVERY_OFFERED, PAYMENT, STANDARD_ONLY } from '../shop/catalog'
+import { DELIVERY, DELIVERY_OFFERED, PAYMENT_OFFERED, STANDARD_ONLY } from '../shop/catalog'
 import { email, phone, useForm, type Validator } from '../shop/form'
 import { formatPrice, localDay } from '../shop/format'
 import { suggestEmail } from '../shop/emailHint'
@@ -84,7 +84,8 @@ export default function Checkout() {
       // "Livrer à cette adresse ?" has no answer until the customer gives one.
       sameAddress: '',
       note: '',
-      payment: 'card',
+      // The card by default, or the first method offered when it's hidden.
+      payment: PAYMENT_OFFERED[0].id,
       terms: '',
     },
     rules,
@@ -437,7 +438,7 @@ export default function Checkout() {
                 </h2>
                 <fieldset className="checkout__choices">
                   <legend className="form-subhead">Moyen de paiement</legend>
-                  {PAYMENT.map((p) => (
+                  {PAYMENT_OFFERED.map((p) => (
                     <ChoiceCard
                       key={p.id}
                       name="payment"
