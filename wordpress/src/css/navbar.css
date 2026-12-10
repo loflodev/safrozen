@@ -308,8 +308,12 @@
   }
 }
 
-/* Under 420px five chips don't fit beside the logo: the menu's account group covers it. */
-@media (max-width: 419px) {
+/*
+ * Phones (under 600px): the account chip steps aside; the menu's "Mon compte" group covers it.
+ * Every phone, the large ones too: an iPhone Plus / Pro Max is 430–440 CSS px, past the
+ * 420px this used to stop at, so it still showed there.
+ */
+@media (max-width: 599px) {
   .nav__account {
     display: none;
   }

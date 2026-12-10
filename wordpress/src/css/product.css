@@ -33,6 +33,12 @@
 }
 
 /* The grid gap does the spacing under 900px; from 900px the crumbs sit atop the buy column. */
+/* A grid item never shrinks below its content (min-width: auto): without this the one-line crumbs of
+   a long product name stretched the column, and the page, past a phone's width instead of ending in "…". */
+.product__crumbs {
+  min-width: 0;
+}
+
 .product__crumbs ol {
   margin: 0;
 }

@@ -73,18 +73,25 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       # --delete only inside these two folders, so files removed from the repo disappear from the server too.
+      # A runner sometimes can't reach the host for a moment (one run timed out on port 22 while the
+      # server was up): each folder gets 3 tries, 20s then 40s apart. A real fault still fails.
       - name: Upload the theme and the plugin
         if: steps.target.outputs.ready == 'true'
         run: |
-          RSH="ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o BatchMode=yes"
+          RSH="ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15"
           for dir in themes/safrozen plugins/safrozen-core; do
-            rsync -rlptz --delete --chmod=D755,F644 --exclude .DS_Store -e "$RSH" \
-              "wordpress/${dir#*/}/" "$SSH_USER@$SSH_HOST:$WP_PATH/wp-content/$dir/"
+            for try in 1 2 3; do
+              rsync -rlptz --delete --chmod=D755,F644 --exclude .DS_Store -e "$RSH" \
+                "wordpress/${dir#*/}/" "$SSH_USER@$SSH_HOST:$WP_PATH/wp-content/$dir/" && break
+              [ "$try" = 3 ] && exit 1
+              echo "::warning::Upload of $dir failed (try $try of 3), retrying"
+              sleep $((try * 20))
+            done
           done
 
       - name: Flush caches
         if: steps.target.outputs.ready == 'true'
         run: |
-          ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+          ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" \
             "cd '$WP_PATH' && wp cache flush && wp rewrite flush" \
             || echo "::warning::WP-CLI cache flush failed; the files are deployed, flush the cache from wp-admin"
