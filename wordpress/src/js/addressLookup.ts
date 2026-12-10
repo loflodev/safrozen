@@ -32,6 +32,20 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string,
   return node
 }
 
+/**
+ * A version 4 UUID for Google's session token. crypto.randomUUID() exists only on
+ * secure pages (HTTPS, localhost), so plain-HTTP sites like a Local install build
+ * it from crypto.getRandomValues(), which every page has.
+ */
+const sessionToken = () => {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const hex = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
 /** "h2t1r2" → "H2T 1R2"; anything else is left as typed. */
 export const formatPostcode = (v: string) => {
   const raw = v.replace(/\s/g, '').toUpperCase()
@@ -204,8 +218,8 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
 
   const suggest = async (q: string) => {
     const ask = ++asked
-    session ||= crypto.randomUUID()
     try {
+      session ||= sessionToken()
       const res = await fetch(`${API}/suggest?${new URLSearchParams({ q, session })}`)
       if (ask !== asked) return // a later keystroke already asked again
       if (!res.ok) return unavailable()
