@@ -12,7 +12,7 @@ import PageHeader from '../components/shop/PageHeader'
 import { useAccount } from '../shop/account'
 import { addressComplete, addressNames, addressRules, addressValues, toAddress, type AddressPrefix } from '../shop/address'
 import { useCart } from '../shop/cart'
-import { DELIVERY, PAYMENT } from '../shop/catalog'
+import { DELIVERY, DELIVERY_OFFERED, PAYMENT, STANDARD_ONLY } from '../shop/catalog'
 import { email, phone, useForm, type Validator } from '../shop/form'
 import { formatPrice, localDay } from '../shop/format'
 import { suggestEmail } from '../shop/emailHint'
@@ -387,9 +387,21 @@ export default function Checkout() {
                   Livraison
                 </h2>
                 <fieldset className="checkout__choices">
-                  <legend className="form-subhead">Mode de livraison</legend>
-                  {DELIVERY.map((d) => {
+                  <legend className="form-subhead">{DELIVERY_OFFERED.length === 1 ? 'Votre livraison' : 'Mode de livraison'}</legend>
+                  {DELIVERY_OFFERED.map((d) => {
                     const free = d.price === 0 || (d.freeFrom !== undefined && totals.subtotal - totals.discount >= d.freeFrom)
+                    const detail = d.freeFrom && !free ? `${d.detail}. Offerte dès ${formatPrice(d.freeFrom)}.` : d.detail
+                    // One method: nothing to choose, so a card that says it.
+                    if (DELIVERY_OFFERED.length === 1)
+                      return (
+                        <div key={d.id} className="choice choice--static">
+                          <span className="choice__text">
+                            <span className="choice__label">{d.label}</span>
+                            <span className="choice__detail">{detail}</span>
+                          </span>
+                          <span className="choice__aside">{free ? 'Offerte' : formatPrice(d.price)}</span>
+                        </div>
+                      )
                     return (
                       <ChoiceCard
                         key={d.id}
@@ -398,7 +410,7 @@ export default function Checkout() {
                         checked={v.delivery === d.id}
                         onChange={(id) => form.set({ delivery: id })}
                         label={d.label}
-                        detail={d.freeFrom && !free ? `${d.detail}. Offerte dès ${formatPrice(d.freeFrom)}.` : d.detail}
+                        detail={detail}
                         aside={free ? 'Offerte' : formatPrice(d.price)}
                       />
                     )
@@ -512,7 +524,7 @@ export default function Checkout() {
             lines={cart.items.map(({ id, quantity, product }) => ({ id, name: product.name, price: product.price, quantity }))}
             totals={totals}
             coupon={cart.coupon}
-            deliveryLabel={step > 0 ? method.label : undefined}
+            deliveryLabel={STANDARD_ONLY || step > 0 ? method.label : undefined}
             onApplyCoupon={cart.applyCoupon}
             onRemoveCoupon={cart.removeCoupon}
           >

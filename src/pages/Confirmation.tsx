@@ -43,7 +43,12 @@ export default function Confirmation() {
         <span className="confirmation__check" aria-hidden="true">
           <CheckIcon />
         </span>
-        Commande reçue. Nous la préparons au froid.
+        {/* Said as it is: a card payment is in, an Interac transfer is awaited, cash is paid at the door. */}
+        {order.payment === 'card'
+          ? 'Merci ! Nous avons bien reçu votre paiement et nous préparons déjà votre commande.'
+          : order.payment === 'interac'
+            ? 'Merci ! Votre commande est bien reçue. Nous la préparons dès que votre virement Interac nous parvient.'
+            : 'Merci ! Votre commande est bien reçue et nous la préparons. Vous réglerez à la livraison.'}
       </p>
 
       <OrderDetails order={order} />

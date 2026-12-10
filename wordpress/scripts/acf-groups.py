@@ -156,6 +156,8 @@ group('options', 'Réglages Safrozen', [
     f('options', 'privacy_officer_name', 'Responsable de la protection des renseignements personnels', 'text',
       help='Loi 25 : nom de la personne responsable, affiché sur la politique de confidentialité.'),
     f('options', 'privacy_officer_role', 'Fonction du responsable', 'text'),
+    f('options', 'delivery_standard_only', 'Livraison standard seulement', 'true_false', ui=1, default_value=1,
+      help='Masque la livraison express et la cueillette à la commande. Ces modes restent réglés dans WooCommerce › Réglages › Expédition : décochez pour les réafficher.'),
     f('options', 'google_geocoding_key', 'Clé API Google (Geocoding)', 'password',
       help='Situe les codes postaux de la page Points de vente. Utilisée seulement par le serveur, jamais montrée aux visiteurs. Dans Google Cloud, limitez-la à l’API Geocoding et à l’adresse IP du serveur. Vide : OpenStreetMap (moins de codes connus).'),
 ], [[{'param': 'options_page', 'operator': '==', 'value': 'reglages-safrozen'}]], CORE)

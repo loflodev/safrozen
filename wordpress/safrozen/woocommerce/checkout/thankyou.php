@@ -38,7 +38,18 @@ $track = get_page_by_path( 'suivi' );
 		<?php else : ?>
 			<p class="notice notice--success confirmation__notice" role="status">
 				<span class="confirmation__check" aria-hidden="true"><?php echo safrozen_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-				<?php esc_html_e( 'Commande reçue. Nous la préparons au froid.', 'safrozen' ); ?>
+				<?php
+				// Said as it is: a card payment is in, an Interac transfer is awaited, cash is paid at the door.
+				if ( $order->is_paid() ) {
+					esc_html_e( 'Merci ! Nous avons bien reçu votre paiement et nous préparons déjà votre commande.', 'safrozen' );
+				} elseif ( 'bacs' === $order->get_payment_method() ) {
+					esc_html_e( 'Merci ! Votre commande est bien reçue. Nous la préparons dès que votre virement Interac nous parvient.', 'safrozen' );
+				} elseif ( 'cod' === $order->get_payment_method() ) {
+					esc_html_e( 'Merci ! Votre commande est bien reçue et nous la préparons. Vous réglerez à la livraison.', 'safrozen' );
+				} else {
+					esc_html_e( 'Merci ! Votre commande est bien reçue et nous la préparons avec soin.', 'safrozen' );
+				}
+				?>
 			</p>
 
 			<?php

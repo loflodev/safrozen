@@ -76,6 +76,57 @@ add_filter(
 	20
 );
 
+/**
+ * Réglages Safrozen › "Livraison standard seulement" (safrozen-core), on until it's
+ * unticked. Read raw: safrozen_option() would take an unticked box for an empty one.
+ */
+function safrozen_standard_only(): bool {
+	$value = get_option( 'options_delivery_standard_only', null ); // ACF keeps the options page as options_{name}.
+	return null === $value || '' === $value || (bool) $value;
+}
+
+/** A rate of the standard delivery, paid or offered (both are titled "Livraison standard"). */
+function safrozen_is_standard( WC_Shipping_Rate $rate ): bool {
+	return 'livraison-standard' === sanitize_title( $rate->get_label() );
+}
+
+// WooCommerce keeps each visitor's rates in their session, keyed by a hash of the package;
+// putting the switch in the package changes that hash, so flipping it recalculates for everyone.
+add_filter(
+	'woocommerce_cart_shipping_packages',
+	function ( array $packages ) {
+		foreach ( $packages as $i => $package ) {
+			$packages[ $i ]['safrozen_standard_only'] = safrozen_standard_only();
+		}
+		return $packages;
+	}
+);
+
+// Standard only: express and pickup step aside. They stay set up in the zone, ready to come back.
+add_filter(
+	'woocommerce_package_rates',
+	fn( array $rates ) => safrozen_standard_only() ? array_filter( $rates, 'safrozen_is_standard' ) : $rates,
+	30
+);
+
+// Standard is chosen until the customer picks another method (a choice already made is kept).
+add_filter(
+	'woocommerce_shipping_chosen_method',
+	function ( $default, array $rates, $chosen ) {
+		if ( $chosen && isset( $rates[ $chosen ] ) ) {
+			return $chosen;
+		}
+		foreach ( $rates as $id => $rate ) {
+			if ( safrozen_is_standard( $rate ) ) {
+				return $id;
+			}
+		}
+		return $default;
+	},
+	10,
+	3
+);
+
 /** The amount from which the zone's standard delivery is free (its free_shipping minimum), or null. */
 function safrozen_free_from( ?array $package = null ): ?float {
 	$zone = $package ? WC_Shipping_Zones::get_zone_matching_package( $package ) : null;
@@ -88,6 +139,37 @@ function safrozen_free_from( ?array $package = null ): ?float {
 		}
 	}
 	return null;
+}
+
+/** The paid standard delivery's cost in the shop's zones (its flat_rate), or null. */
+function safrozen_standard_cost(): ?float {
+	foreach ( WC_Shipping_Zones::get_zones() as $data ) {
+		foreach ( ( new WC_Shipping_Zone( $data['id'] ) )->get_shipping_methods( true ) as $method ) {
+			if ( 'flat_rate' === $method->id && 'livraison-standard' === sanitize_title( $method->get_title() ) ) {
+				return (float) $method->get_option( 'cost' );
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * The cart page's delivery before any address: with standard only, its cost (0 once
+ * offered); otherwise null, since it depends on the method chosen at checkout.
+ */
+function safrozen_cart_delivery(): ?float {
+	$cart = WC()->cart;
+	$cost = $cart && $cart->needs_shipping() && safrozen_standard_only() ? safrozen_standard_cost() : null;
+	if ( null === $cost ) {
+		return null;
+	}
+	$free = safrozen_free_from();
+	return $free && (float) $cart->get_subtotal() - (float) $cart->get_discount_total() >= $free ? 0.0 : $cost;
+}
+
+/** The cart page's estimated total: the items, plus the standard delivery when it's known. */
+function safrozen_cart_estimate(): float {
+	return (float) WC()->cart->get_cart_contents_total() + (float) safrozen_cart_delivery();
 }
 
 /** The line under each delivery method (DELIVERY in catalog.ts), by method and title. */
@@ -124,15 +206,32 @@ function safrozen_checkout_delivery(): string {
 		}
 		$free_from = safrozen_free_from( $package );
 		if ( ! $rates ) {
-			$html .= '<p class="notice">' . esc_html__( 'Aucun mode de livraison pour cette adresse. Vérifiez le code postal, ou choisissez la cueillette.', 'safrozen' ) . '</p>';
+			$html .= '<p class="notice">' . esc_html(
+				safrozen_standard_only()
+					? __( 'Nous livrons seulement dans le Grand Montréal pour l’instant. Vérifiez le code postal de livraison.', 'safrozen' )
+					: __( 'Aucun mode de livraison pour cette adresse. Vérifiez le code postal, ou choisissez la cueillette.', 'safrozen' )
+			) . '</p>';
 			continue;
 		}
 		foreach ( $rates as $id => $rate ) {
 			$cost   = (float) $rate->get_cost();
 			$detail = safrozen_rate_detail( $rate );
-			if ( $cost > 0 && 'livraison-standard' === sanitize_title( $rate->get_label() ) && $free_from ) {
+			if ( $cost > 0 && safrozen_is_standard( $rate ) && $free_from ) {
 				/* translators: %s: amount */
 				$detail .= ( $detail ? '. ' : '' ) . sprintf( __( 'Offerte dès %s.', 'safrozen' ), wp_strip_all_tags( wc_price( $free_from, array( 'decimals' => 0 ) ) ) );
+			}
+			$aside = $cost > 0 ? wp_kses_post( wc_price( $cost ) ) : esc_html__( 'Offerte', 'safrozen' );
+			// One method: nothing to choose, so a card that says it, with Woo's hidden input (checkout.js reads it like a checked radio).
+			if ( 1 === count( $rates ) ) {
+				$html .= sprintf(
+					'<div class="choice choice--static"><input type="hidden" name="shipping_method[%1$d]" data-index="%1$d" id="shipping_method_%1$d" value="%2$s" class="shipping_method"><span class="choice__text"><span class="choice__label">%3$s</span>%4$s</span><span class="choice__aside">%5$s</span></div>',
+					(int) $i,
+					esc_attr( $id ),
+					esc_html( $rate->get_label() ),
+					$detail ? '<span class="choice__detail">' . esc_html( $detail ) . '</span>' : '',
+					$aside
+				);
+				continue;
 			}
 			$input = sprintf(
 				'<input type="radio" name="shipping_method[%1$d]" data-index="%1$d" id="shipping_method_%1$d_%2$s" value="%3$s" class="shipping_method"%4$s%5$s>',
@@ -147,7 +246,7 @@ function safrozen_checkout_delivery(): string {
 				$input,
 				esc_html( $rate->get_label() ),
 				$detail ? '<span class="choice__detail">' . esc_html( $detail ) . '</span>' : '',
-				$cost > 0 ? wp_kses_post( wc_price( $cost ) ) : esc_html__( 'Offerte', 'safrozen' )
+				$aside
 			);
 		}
 	}
@@ -180,6 +279,42 @@ add_filter(
 		return $fields;
 	}
 );
+
+/*
+ * A reload keeps step 1's answers. checkout.js posts the whole form with each totals
+ * refresh; WooCommerce keeps only the address from it, so the name, e-mail and phone
+ * go to the customer (kept in their session, as Woo does for a guest's address) and
+ * "Livrer à cette adresse ?" (form-checkout.php) to the session. An order clears the answer.
+ */
+add_action(
+	'woocommerce_checkout_update_order_review',
+	function ( $posted ) {
+		parse_str( (string) $posted, $data );
+		$customer = WC()->customer;
+		foreach ( array( 'billing_first_name', 'billing_last_name', 'billing_phone' ) as $key ) {
+			$value = sanitize_text_field( wp_unslash( (string) ( $data[ $key ] ?? '' ) ) );
+			if ( $customer && '' !== $value ) {
+				$customer->{"set_$key"}( $value );
+			}
+		}
+		$email = sanitize_email( wp_unslash( (string) ( $data['billing_email'] ?? '' ) ) );
+		if ( $customer && is_email( $email ) ) {
+			$customer->set_billing_email( $email );
+		}
+		$choice = $data['safrozen_same_address'] ?? null;
+		if ( WC()->session && in_array( $choice, array( '0', '1' ), true ) ) {
+			WC()->session->set( 'safrozen_same_address', $choice );
+		}
+	}
+);
+
+add_action( 'woocommerce_checkout_order_processed', fn() => WC()->session?->__unset( 'safrozen_same_address' ) );
+
+/** The saved answer to "Livrer à cette adresse ?": '1' (oui), '0' (non) or '' (not answered yet). */
+function safrozen_same_address_choice(): string {
+	$choice = WC()->session ? WC()->session->get( 'safrozen_same_address', '' ) : '';
+	return in_array( $choice, array( '0', '1' ), true ) ? $choice : '';
+}
 
 // "Payer 45,98 $": the button carries the total, refreshed with the payment block.
 add_filter(
@@ -301,6 +436,13 @@ function safrozen_summary_rows( bool $checkout ): array {
 		$rows[] = array( sprintf( __( 'Code %s', 'safrozen' ), strtoupper( $code ) ), '−' . wc_price( $cart->get_coupon_discount_amount( $code, $cart->display_cart_ex_tax ) ), 'discount', $code );
 	}
 	if ( ! $checkout ) {
+		// Standard only: the price is known before the address (one flat rate, offered from the zone's minimum).
+		$standard = safrozen_cart_delivery();
+		if ( null !== $standard ) {
+			$rows[] = array( __( 'Livraison standard', 'safrozen' ), $standard > 0 ? wc_price( $standard ) : esc_html__( 'Offerte', 'safrozen' ), '', '' );
+			$rows[] = array( __( 'Taxes', 'safrozen' ), esc_html__( 'À l’étape suivante', 'safrozen' ), '', '' );
+			return $rows;
+		}
 		$rows[] = array( __( 'Livraison et taxes', 'safrozen' ), esc_html__( 'À l’étape suivante', 'safrozen' ), '', '' );
 		return $rows;
 	}

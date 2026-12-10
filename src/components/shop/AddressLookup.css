@@ -234,6 +234,17 @@
   border-color: var(--color-error);
 }
 
+/* A fieldset's legend sits outside its grid: give the question the same 16px over its pills as every block's. */
+.segmented > .flow__question {
+  margin-bottom: var(--space-4);
+}
+
+/* "Non" opens the delivery address: a new question, so a group's distance (32px) under the pills. */
+.flow__block .checkout__ship,
+.segmented + .flow__question {
+  margin-top: var(--space-4);
+}
+
 .segmented .field__error {
   margin-top: var(--space-2);
 }

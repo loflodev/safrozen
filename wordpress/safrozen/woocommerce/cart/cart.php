@@ -100,7 +100,7 @@ do_action( 'woocommerce_before_cart' );
 					<?php endforeach; ?>
 					<div class="summary__total">
 						<dt><?php esc_html_e( 'Total estimé', 'safrozen' ); ?></dt>
-						<dd class="price"><?php echo wp_kses_post( wc_price( $cart->get_cart_contents_total() ) ); ?></dd>
+						<dd class="price"><?php echo wp_kses_post( wc_price( safrozen_cart_estimate() ) ); ?></dd>
 					</div>
 				</dl>
 				<?php if ( wc_coupons_enabled() && ! $cart->get_coupons() ) : ?>
@@ -136,7 +136,7 @@ do_action( 'woocommerce_before_cart' );
 	<div class="checkout-bar">
 		<span>
 			<span class="checkout-bar__label"><?php esc_html_e( 'Total estimé', 'safrozen' ); ?></span>
-			<span class="price"><?php echo wp_kses_post( wc_price( $cart->get_cart_contents_total() ) ); ?></span>
+			<span class="price"><?php echo wp_kses_post( wc_price( safrozen_cart_estimate() ) ); ?></span>
 		</span>
 		<a class="btn-chip" href="<?php echo esc_url( wc_get_checkout_url() ); ?>"><?php esc_html_e( 'Commander', 'safrozen' ); ?></a>
 	</div>

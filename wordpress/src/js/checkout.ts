@@ -241,6 +241,8 @@ function initCheckout(form: HTMLFormElement) {
       refreshSummary(form)
       syncShip()
       flow?.update()
+      // The refresh posts the form, which saves the answer in the session (inc/checkout.php): a reload keeps it.
+      updateCheckout()
     }),
   )
 
@@ -325,7 +327,7 @@ function initCheckout(form: HTMLFormElement) {
   })
 
   const flowRoot = form.querySelector<HTMLElement>('[data-flow]')
-  if (flowRoot) flow = initCheckoutFlow(flowRoot, { form, lookups, onUpdate: () => render() })
+  if (flowRoot) flow = initCheckoutFlow(flowRoot, { form, lookups, onUpdate: () => render(), onAnswer: updateCheckout })
   syncShip()
   render()
 }

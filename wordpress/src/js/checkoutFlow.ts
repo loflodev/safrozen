@@ -16,7 +16,18 @@ type Card = ReturnType<typeof recapCard>
 
 export function initCheckoutFlow(
   root: HTMLElement,
-  { form, lookups, onUpdate }: { form: HTMLFormElement; lookups: Map<string, Lookup>; onUpdate?: () => void },
+  {
+    form,
+    lookups,
+    onUpdate,
+    onAnswer,
+  }: {
+    form: HTMLFormElement
+    lookups: Map<string, Lookup>
+    onUpdate?: () => void
+    /** A name or contact block was answered (the checkout saves the form to the session). */
+    onAnswer?: () => void
+  },
 ) {
   const blocks = [...root.querySelectorAll<HTMLElement>('[data-block]')]
   const kind = (b: HTMLElement) => b.dataset.block ?? ''
@@ -117,6 +128,7 @@ export function initCheckoutFlow(
     }
     confirmed.add(b)
     update(true)
+    onAnswer?.()
   }
 
   update()

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowRightIcon, TrashIcon } from '../components/icons'
 import EmptyState from '../components/shop/EmptyState'
 import OrderSummary from '../components/shop/OrderSummary'
+import { STANDARD_ONLY } from '../shop/catalog'
 import PageHeader from '../components/shop/PageHeader'
 import ProductArt from '../components/shop/ProductArt'
 import QuantityStepper from '../components/shop/QuantityStepper'
@@ -14,7 +15,8 @@ import './Cart.css'
 // line can be undone; on phones the total and the CTA stay in a bottom bar.
 export default function Cart() {
   const cart = useCart()
-  const totals = cart.totals()
+  // Standard only: the delivery price is known before the address.
+  const totals = cart.totals(STANDARD_ONLY ? 'standard' : undefined)
   const [removed, setRemoved] = useState<{ id: string; quantity: number; name: string } | null>(null)
 
   const remove = (id: string, quantity: number, name: string) => {
@@ -128,6 +130,7 @@ export default function Cart() {
         <div className="cart__aside">
           <OrderSummary
             totals={totals}
+            deliveryLabel={STANDARD_ONLY ? 'Livraison standard' : undefined}
             coupon={cart.coupon}
             onApplyCoupon={cart.applyCoupon}
             onRemoveCoupon={cart.removeCoupon}

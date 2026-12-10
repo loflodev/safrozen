@@ -94,6 +94,16 @@
       "required": 0
     },
     {
+      "key": "field_sf_options_delivery_standard_only",
+      "label": "Livraison standard seulement",
+      "name": "delivery_standard_only",
+      "type": "true_false",
+      "instructions": "Masque la livraison express et la cueillette à la commande. Ces modes restent réglés dans WooCommerce › Réglages › Expédition : décochez pour les réafficher.",
+      "required": 0,
+      "ui": 1,
+      "default_value": 1
+    },
+    {
       "key": "field_sf_options_google_geocoding_key",
       "label": "Clé API Google (Geocoding)",
       "name": "google_geocoding_key",
@@ -118,5 +128,5 @@
   "instruction_placement": "label",
   "active": true,
   "show_in_rest": 0,
-  "modified": 1794466534
+  "modified": 1796885506
 }

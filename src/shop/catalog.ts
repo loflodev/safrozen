@@ -167,6 +167,12 @@ export const DELIVERY: DeliveryMethod[] = [
   { id: 'pickup', label: 'Cueillette', detail: 'Québec, H1L 3A9, dès le lendemain', price: 0 },
 ]
 
+// Réglages Safrozen › "Livraison standard seulement" (WordPress): express and pickup
+// stay defined but aren't offered; standard is the one method.
+// TODO: mirrors the WordPress switch, on for launch.
+export const STANDARD_ONLY = true
+export const DELIVERY_OFFERED = STANDARD_ONLY ? DELIVERY.filter((d) => d.id === 'standard') : DELIVERY
+
 // TODO: payment methods are mocked; no payment is taken.
 export const PAYMENT = [
   { id: 'card', label: 'Carte de crédit', detail: 'Visa, Mastercard, Amex' },

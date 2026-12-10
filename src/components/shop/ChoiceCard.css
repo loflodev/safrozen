@@ -44,6 +44,21 @@
   accent-color: var(--orange-600);
 }
 
+/* One method (STANDARD_ONLY): the same card, nothing to choose. */
+.choice--static {
+  border-color: transparent;
+  background: var(--ground);
+  cursor: default;
+}
+
+.choice--static:hover {
+  background: var(--ground);
+}
+
+.choice--static:active {
+  transform: none;
+}
+
 /* With a detail line, the radio and the aside meet the first line, so a wrapped detail never leaves them floating. */
 .choice:has(.choice__detail) {
   align-items: start;

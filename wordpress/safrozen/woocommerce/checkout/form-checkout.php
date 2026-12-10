@@ -32,10 +32,12 @@ $order    = safrozen_checkout_values( 'order' );
 $contact = array_filter( array( 'billing_email' => $billing['billing_email'] ?? null, 'billing_phone' => $billing['billing_phone'] ?? null ) );
 $names   = array_intersect_key( $billing, array_flip( array( 'billing_first_name', 'billing_last_name' ) ) );
 $address = array_diff_key( $billing, $contact, $names );
-// "Livrer à cette adresse ?" has no answer until the customer gives one, unless a posted form is drawn again.
+// "Livrer à cette adresse ?" has no answer until the customer gives one; then it's kept in their
+// session (inc/checkout.php), so a reload shows it again. A posted form drawn again keeps its own.
 // phpcs:ignore WordPress.Security.NonceVerification.Missing -- re-renders a posted choice; Woo checks the post.
 $posted    = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['billing_email'] );
-$elsewhere = $posted && ! empty( $_POST['ship_to_different_address'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+$same      = $posted ? ( empty( $_POST['ship_to_different_address'] ) ? '1' : '0' ) : safrozen_same_address_choice(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+$elsewhere = '0' === $same;
 $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen' ), __( 'Paiement', 'safrozen' ) );
 ?>
 <div class="checkout__layout">
@@ -118,11 +120,11 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 							<legend class="flow__question"><?php esc_html_e( 'Livrer à cette adresse ?', 'safrozen' ); ?></legend>
 							<div class="segmented__options">
 								<label class="segmented__option">
-									<input type="radio" name="safrozen_same_address" value="1" id="same-address-yes" data-same-choice<?php checked( $posted && ! $elsewhere ); ?>>
+									<input type="radio" name="safrozen_same_address" value="1" id="same-address-yes" data-same-choice<?php checked( '1' === $same ); ?>>
 									<?php esc_html_e( 'Oui', 'safrozen' ); ?>
 								</label>
 								<label class="segmented__option">
-									<input type="radio" name="safrozen_same_address" value="0" data-same-choice<?php checked( $elsewhere ); ?>>
+									<input type="radio" name="safrozen_same_address" value="0" data-same-choice<?php checked( '0' === $same ); ?>>
 									<?php esc_html_e( 'Non', 'safrozen' ); ?>
 								</label>
 							</div>
@@ -148,7 +150,7 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 				<h2 class="panel__title" id="step-1-title" tabindex="-1"><?php esc_html_e( 'Livraison', 'safrozen' ); ?></h2>
 				<?php if ( WC()->cart->needs_shipping() ) : ?>
 					<fieldset class="checkout__choices">
-						<legend class="form-subhead"><?php esc_html_e( 'Mode de livraison', 'safrozen' ); ?></legend>
+						<legend class="form-subhead"><?php echo esc_html( safrozen_standard_only() ? __( 'Votre livraison', 'safrozen' ) : __( 'Mode de livraison', 'safrozen' ) ); ?></legend>
 						<?php echo safrozen_checkout_delivery(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</fieldset>
 				<?php endif; ?>
