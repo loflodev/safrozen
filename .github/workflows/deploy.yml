@@ -1,0 +1,73 @@
+name: Deploy
+
+# develop → staging (site.safrozen.com), main → production (safrozen.com).
+# Only the safrozen theme and the safrozen-core plugin go up. The database, uploads and the other plugins stay on
+# the server and are never overwritten. Each GitHub environment holds its own target:
+#   vars:    SSH_HOST, SSH_USER, WP_PATH (WordPress root on the server, no trailing slash), SSH_PORT (optional, 22)
+#   secrets: SSH_KEY (private deploy key), SSH_KNOWN_HOSTS (`ssh-keyscan -p <port> <host>` output)
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref_name == 'main' || github.ref_name == 'develop'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    env:
+      SSH_HOST: ${{ vars.SSH_HOST }}
+      SSH_USER: ${{ vars.SSH_USER }}
+      SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+      WP_PATH: ${{ vars.WP_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm wp:build
+
+      - name: Set up the deploy key
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_HOST" && test -n "$SSH_USER" && test -n "$WP_PATH" || {
+            echo "::error::Set SSH_HOST, SSH_USER and WP_PATH on the ${{ github.ref_name == 'main' && 'production' || 'staging' }} environment"
+            exit 1
+          }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # --delete only inside these two folders, so files removed from the repo disappear from the server too.
+      - name: Upload the theme and the plugin
+        run: |
+          RSH="ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o BatchMode=yes"
+          for dir in themes/safrozen plugins/safrozen-core; do
+            rsync -rlptz --delete --chmod=D755,F644 --exclude .DS_Store -e "$RSH" \
+              "wordpress/${dir#*/}/" "$SSH_USER@$SSH_HOST:$WP_PATH/wp-content/$dir/"
+          done
+
+      - name: Flush caches
+        run: |
+          ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd '$WP_PATH' && wp cache flush && wp rewrite flush" \
+            || echo "::warning::WP-CLI cache flush failed; the files are deployed, flush the cache from wp-admin"
