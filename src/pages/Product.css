@@ -198,43 +198,6 @@
   margin-top: var(--space-2);
 }
 
-/* Mobile sticky add bar (only under 900px, once the buy box is out of view). */
-.product__bar {
-  position: fixed;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
-  border-radius: var(--radius-pill);
-  background: var(--panel-ground);
-  box-shadow: /* taste-skill-ignore: the cards' lift, so the bar reads above the page */
-    0 2px 6px var(--card-shadow-near),
-    0 12px 28px var(--card-shadow-far);
-  transform: translateY(calc(100% + var(--space-6)));
-  transition: transform var(--dur-base) var(--ease-out);
-}
-
-.product__bar[data-show='true'] {
-  transform: none;
-}
-
-.product__bar-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.product__bar .price {
-  font-size: var(--text-base);
-}
-
 @media (min-width: 900px) {
   .product__top {
     grid-template-columns: 7fr 5fr;
@@ -260,14 +223,9 @@
     position: sticky;
     top: calc(var(--nav-bottom) + var(--space-4));
   }
-
-  .product__bar {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .product__bar,
   .product__details summary::after {
     transition: none;
   }

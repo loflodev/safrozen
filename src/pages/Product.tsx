@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowRightIcon, StarIcon, TruckIcon } from '../components/icons'
+import BuyBar from '../components/shop/BuyBar'
 import PageHeader, { Crumbs } from '../components/shop/PageHeader'
 import ProductArt from '../components/shop/ProductArt'
 import ProductCard from '../components/shop/ProductCard'
@@ -180,13 +181,17 @@ function Product({ slug }: { slug: string }) {
       </section>
 
       {!soldOut && (
-        <div className="product__bar" data-show={showBar} aria-hidden={!showBar}>
-          <span className="product__bar-name">{item.name}</span>
-          <span className="price">{formatPrice(item.price * qty)}</span>
-          <button type="button" className="btn-chip" onClick={add} tabIndex={showBar ? 0 : -1}>
-            Ajouter
-          </button>
-        </div>
+        <BuyBar
+          label={item.name}
+          price={formatPrice(item.price * qty)}
+          show={showBar}
+          repeats
+          action={
+            <button type="button" className="btn-chip buy-bar__action" onClick={add} tabIndex={showBar ? 0 : -1}>
+              Ajouter
+            </button>
+          }
+        />
       )}
     </main>
   )

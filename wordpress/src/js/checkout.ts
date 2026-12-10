@@ -3,6 +3,7 @@ import { initProvinceLists } from './address'
 import { initAddressLookup } from './addressLookup'
 import { initCheckoutFlow } from './checkoutFlow'
 import { guardBusy, setBusy } from './busy'
+import { initBuyBar, setBarPrice } from './buyBar'
 import type { CartEvent } from './cart'
 import { initEmailHint } from './emailHint'
 import { check, refreshSummary, show, summarize, validate, type Control } from './form'
@@ -42,6 +43,8 @@ document.querySelector('.minicart')?.addEventListener('close', () => {
 /* --- Panier -------------------------------------------------------------------------------------- */
 
 const cartForm = document.querySelector<HTMLFormElement>('form[data-cart-form]')
+const cartBar = document.querySelector<HTMLElement>('[data-buy-bar="cart"]')
+if (cartBar) initBuyBar(cartBar)
 if (cartForm) {
   const update = cartForm.querySelector<HTMLButtonElement>('[data-update-cart]')
   if (update) update.hidden = true
@@ -74,6 +77,12 @@ function initCheckout(form: HTMLFormElement) {
   const items = [...document.querySelectorAll<HTMLElement>('[data-steps] .steps__item')]
   const actions = form.querySelector<HTMLElement>('[data-step-actions]')
   const sameChoice = [...form.querySelectorAll<HTMLInputElement>('[data-same-choice]')]
+  // The phones' buy bar (buyBar.ts): the total and the step's next action.
+  const bar = document.querySelector<HTMLElement>('[data-buy-bar="checkout"]')
+  const barNext = bar?.querySelector<HTMLButtonElement>('[data-bar-next]')
+  const barHint = bar?.querySelector<HTMLElement>('[data-bar-hint]')
+  // Short enough for a phone's bar, still saying where the button goes.
+  const BAR_LABELS = ['Vers la livraison', 'Vers le paiement', 'Payer']
   const elsewhere = form.querySelector<HTMLInputElement>('#ship-to-different-address input')
   const shippingFields = form.querySelector<HTMLElement>('[data-shipping-fields]')
   let step = 0
@@ -102,8 +111,15 @@ function initCheckout(form: HTMLFormElement) {
 
   const render = () => {
     sections.forEach((s, i) => (s.hidden = i !== step))
-    // Step 1's Continuer waits until every question is answered.
-    if (actions) actions.hidden = step === sections.length - 1 || (step === 0 && !!flow && !flow.complete())
+    // Step 1's Continuer waits until every question is answered; so does the bar's, which says where it goes.
+    const waiting = step === 0 && !!flow && !flow.complete()
+    if (actions) actions.hidden = step === sections.length - 1 || waiting
+    if (barNext && barHint) {
+      barNext.hidden = waiting
+      barHint.hidden = !waiting
+      const label = barNext.querySelector('[data-bar-label]')
+      if (label && !barNext.hasAttribute('data-loading')) label.textContent = BAR_LABELS[step] ?? BAR_LABELS[0]
+    }
     actions?.querySelector<HTMLElement>('[data-back]')?.toggleAttribute('hidden', step === 0)
     document.querySelectorAll<HTMLElement>('[data-step-only]').forEach((el) => (el.hidden = Number(el.dataset.stepOnly) !== step))
     items.forEach((item, i) => {
@@ -178,6 +194,21 @@ function initCheckout(form: HTMLFormElement) {
   }
 
   form.querySelector('[data-next]')?.addEventListener('click', next)
+
+  // The bar's button is the step's action: Continuer, or on the last step WooCommerce's own "Payer".
+  if (bar && barNext) {
+    initBuyBar(bar)
+    form.dataset.bar = ''
+    barNext.addEventListener('click', () => {
+      if (barNext.hasAttribute('data-loading')) return
+      if (step < sections.length - 1) return next()
+      const pay = form.querySelector<HTMLButtonElement>('#place_order')
+      if (pay) form.requestSubmit(pay)
+    })
+    const syncPrice = () => setBarPrice(bar, document.querySelector('.summary__total .price')?.innerHTML ?? '')
+    syncPrice()
+    jq()?.(document.body).on('updated_checkout', syncPrice)
+  }
   // Retour sits in the actions row and, on the last step, in the payment block (swapped by checkout.js).
   form.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('[data-back]') && step > 0) go(step - 1)
@@ -216,6 +247,7 @@ function initCheckout(form: HTMLFormElement) {
     // The busy button (busy.ts) until Woo answers; guardBusy() swallows a second click.
     const pay = form.querySelector<HTMLButtonElement>('#place_order')
     if (pay) setBusy(pay, true)
+    if (barNext) setBusy(barNext, true)
   })
 
   /* Delivery address: the billing one, or another one ("Livrer à cette adresse ?"). */
@@ -315,6 +347,7 @@ function initCheckout(form: HTMLFormElement) {
   $?.(document.body).on('checkout_error', () => {
     const pay = form.querySelector<HTMLButtonElement>('#place_order')
     if (pay) setBusy(pay, false)
+    if (barNext) setBusy(barNext, false)
     const id = form.querySelector<HTMLElement>('.woocommerce-NoticeGroup-checkout [data-id]')?.dataset.id
     const field = id ? form.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null
     // A refused field may sit folded in a card: open its block.

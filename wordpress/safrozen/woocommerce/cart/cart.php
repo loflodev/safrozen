@@ -133,12 +133,13 @@ do_action( 'woocommerce_before_cart' );
 		</div>
 	</div>
 
-	<div class="checkout-bar">
-		<span>
-			<span class="checkout-bar__label"><?php esc_html_e( 'Total estimé', 'safrozen' ); ?></span>
-			<span class="price"><?php echo wp_kses_post( wc_price( safrozen_cart_estimate() ) ); ?></span>
+	<?php // The phones' buy bar (buy-bar.css): under 900px its "Commander" is the one checkout button. ?>
+	<div class="buy-bar" data-buy-bar="cart" role="region" aria-label="<?php esc_attr_e( 'Total et prochaine étape', 'safrozen' ); ?>">
+		<span class="buy-bar__text">
+			<span class="buy-bar__label"><?php esc_html_e( 'Total estimé', 'safrozen' ); ?></span>
+			<span class="price buy-bar__price"><?php echo wp_kses_post( wc_price( safrozen_cart_estimate() ) ); ?></span>
 		</span>
-		<a class="btn-chip" href="<?php echo esc_url( wc_get_checkout_url() ); ?>"><?php esc_html_e( 'Commander', 'safrozen' ); ?></a>
+		<a class="btn-chip buy-bar__action" href="<?php echo esc_url( wc_get_checkout_url() ); ?>"><?php esc_html_e( 'Commander', 'safrozen' ); ?></a>
 	</div>
 </form>
 <?php

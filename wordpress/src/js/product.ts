@@ -1,4 +1,5 @@
 import '../css/product.css'
+import { initBuyBar } from './buyBar'
 import type { CartEvent } from './cart'
 import { initStepper } from './stepper'
 
@@ -9,7 +10,7 @@ import { initStepper } from './stepper'
 const money = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' })
 
 const form = document.querySelector<HTMLFormElement>('form[data-add-form]')
-const bar = document.querySelector<HTMLElement>('.product__bar')
+const bar = document.querySelector<HTMLElement>('[data-buy-bar="product"]')
 const barPrice = bar?.querySelector<HTMLElement>('.price')
 const unit = Number(barPrice?.dataset.unit)
 
@@ -21,6 +22,7 @@ if (stepper) {
 }
 
 if (form && bar) {
+  initBuyBar(bar)
   const button = bar.querySelector<HTMLButtonElement>('[data-bar-add]')
   button?.addEventListener('click', () => form.requestSubmit())
   new IntersectionObserver(([entry]) => {

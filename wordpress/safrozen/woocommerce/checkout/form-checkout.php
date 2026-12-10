@@ -201,5 +201,17 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 		</section>
 	</div>
 </div>
+<?php // The phones' buy bar (buy-bar.css): the total and the step's next action; js/checkout.ts keeps both current. ?>
+<div class="buy-bar" data-buy-bar="checkout" role="region" aria-label="<?php esc_attr_e( 'Total et prochaine étape', 'safrozen' ); ?>">
+	<span class="buy-bar__text">
+		<span class="buy-bar__label"><?php esc_html_e( 'Total', 'safrozen' ); ?></span>
+		<span class="price buy-bar__price"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
+	</span>
+	<p class="buy-bar__hint" data-bar-hint hidden><?php esc_html_e( 'Encore quelques questions', 'safrozen' ); ?></p>
+	<button type="button" class="btn-chip buy-bar__action" data-bar-next data-busy="<?php esc_attr_e( 'Paiement en cours…', 'safrozen' ); ?>">
+		<span data-bar-label><?php esc_html_e( 'Vers la livraison', 'safrozen' ); ?></span>
+		<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	</button>
+</div>
 <?php
 do_action( 'woocommerce_after_checkout_form', $checkout );

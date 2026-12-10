@@ -150,45 +150,9 @@
 }
 
 /* Phones: total + CTA pinned to the bottom (the summary is far below). */
-.checkout-bar {
-  position: sticky;
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-top: var(--space-8);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
-  border-radius: var(--radius-pill);
-  background: var(--panel-ground);
-  box-shadow: /* taste-skill-ignore: the cards' lift, so the bar reads above the page */
-    0 2px 6px var(--card-shadow-near),
-    0 12px 28px var(--card-shadow-far);
-}
-
-.checkout-bar > span {
-  display: grid;
-}
-
-.checkout-bar__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.checkout-bar .price {
-  font-size: var(--text-lg);
-}
-
 /* Under 900px the bar's "Commander" is the one checkout button. */
 @media (max-width: 899px) {
   .cart__checkout {
-    display: none;
-  }
-}
-
-@media (min-width: 900px) {
-  .checkout-bar {
     display: none;
   }
 }

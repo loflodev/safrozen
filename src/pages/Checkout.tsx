@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { ArrowRightIcon, MailIcon, UserIcon } from '../components/icons'
 import AddressLookup from '../components/shop/AddressLookup'
 import RecapCard from '../components/shop/RecapCard'
+import BuyBar from '../components/shop/BuyBar'
 import CheckoutSteps from '../components/shop/CheckoutSteps'
 import ChoiceCard from '../components/shop/ChoiceCard'
 import ErrorSummary from '../components/shop/ErrorSummary'
@@ -209,7 +210,7 @@ export default function Checkout() {
             </p>
           )}
 
-          <form className="panel checkout__step" onSubmit={submitStep} noValidate>
+          <form id="checkout-form" className="panel checkout__step" onSubmit={submitStep} noValidate>
             {/* Fixed fields drop out of the summary as they are corrected. */}
             <ErrorSummary errors={summary.filter((e) => form.errors[e.id])} attempt={attempt} />
 
@@ -535,6 +536,36 @@ export default function Checkout() {
           </OrderSummary>
         </div>
       </div>
+
+      {/* Phones: the total and the step's action (form="checkout-form", so it submits the step like the in-page button). */}
+      <BuyBar
+        label="Total"
+        price={formatPrice(totals.total)}
+        hint={step === 0 && frontier !== -1 ? 'Encore quelques questions' : undefined}
+        action={
+          step === 0 && frontier !== -1 ? undefined : (
+            <button
+              type="submit"
+              form="checkout-form"
+              className="btn-chip buy-bar__action"
+              aria-disabled={paying || undefined}
+              data-loading={paying ? '' : undefined}
+            >
+              {paying ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  Paiement en cours…
+                </>
+              ) : (
+                <>
+                  {['Vers la livraison', 'Vers le paiement', 'Payer'][step]}
+                  <ArrowRightIcon />
+                </>
+              )}
+            </button>
+          )
+        }
+      />
     </main>
   )
 }

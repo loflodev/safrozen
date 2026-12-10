@@ -60,6 +60,13 @@
   display: none;
 }
 
+/* Phones: the buy bar's button is the step's one action (Retour stays here). */
+@media (max-width: 899px) {
+  .checkout__actions .btn-chip {
+    display: none;
+  }
+}
+
 .checkout__actions .btn-chip {
   margin-left: auto;
 }

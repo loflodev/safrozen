@@ -155,6 +155,14 @@
   cursor: progress;
 }
 
+/* Phones: once checkout.ts has wired the buy bar, its button is the step's one action (Retour stays here). */
+@media (max-width: 899px) {
+  .checkout__form[data-bar] .checkout__actions [data-next],
+  .checkout__form[data-bar] .checkout__pay #place_order {
+    display: none;
+  }
+}
+
 /* Busy (busy.ts): the spinner leads the label, so the arrow steps aside. */
 .checkout__place[data-loading]::after {
   display: none;

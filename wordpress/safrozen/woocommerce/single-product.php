@@ -220,10 +220,13 @@ while ( have_posts() ) :
 	<?php endif; ?>
 
 	<?php if ( $can_buy ) : ?>
-		<div class="product__bar" data-show="false" aria-hidden="true">
-			<span class="product__bar-name"><?php echo esc_html( $name ); ?></span>
-			<span class="price" data-unit="<?php echo esc_attr( (string) wc_get_price_to_display( $product ) ); ?>"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></span>
-			<button type="button" class="btn-chip" data-bar-add tabindex="-1"><?php esc_html_e( 'Ajouter', 'safrozen' ); ?></button>
+		<?php // The phones' buy bar (buy-bar.css): it repeats the add button once that has scrolled away, so screen readers skip it. ?>
+		<div class="buy-bar" data-buy-bar="product" data-show="false" aria-hidden="true">
+			<span class="buy-bar__text">
+				<span class="buy-bar__label"><?php echo esc_html( $name ); ?></span>
+				<span class="price buy-bar__price" data-unit="<?php echo esc_attr( (string) wc_get_price_to_display( $product ) ); ?>"><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></span>
+			</span>
+			<button type="button" class="btn-chip buy-bar__action" data-bar-add tabindex="-1"><?php esc_html_e( 'Ajouter', 'safrozen' ); ?></button>
 		</div>
 	<?php endif; ?>
 </main>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRightIcon, TrashIcon } from '../components/icons'
 import EmptyState from '../components/shop/EmptyState'
+import BuyBar from '../components/shop/BuyBar'
 import OrderSummary from '../components/shop/OrderSummary'
 import { STANDARD_ONLY } from '../shop/catalog'
 import PageHeader from '../components/shop/PageHeader'
@@ -144,15 +145,16 @@ export default function Cart() {
         </div>
       </div>
 
-      <div className="checkout-bar">
-        <span>
-          <span className="checkout-bar__label">Total</span>
-          <span className="price">{formatPrice(totals.total)}</span>
-        </span>
-        <Link className="btn-chip" to="/commande">
-          Commander
-        </Link>
-      </div>
+      {/* Under 900px the bar's "Commander" is the one checkout button. */}
+      <BuyBar
+        label="Total estimé"
+        price={formatPrice(totals.total)}
+        action={
+          <Link className="btn-chip buy-bar__action" to="/commande">
+            Commander
+          </Link>
+        }
+      />
     </main>
   )
 }
