@@ -16,6 +16,13 @@
   color: var(--footer-text);
 }
 
+/* Phones: below the 104px header (the 88px logo). */
+@media (max-width: 599px) {
+  .footer {
+    scroll-margin-top: 104px;
+  }
+}
+
 @media (min-width: 900px) {
   .footer {
     scroll-margin-top: 128px;

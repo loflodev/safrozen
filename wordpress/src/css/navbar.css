@@ -302,9 +302,32 @@
   }
 }
 
+/*
+ * Phones (under 600px, the large ones too): the logo matches the footer's (88px) and
+ * the cart and menu chips its 44px social circles; the socials pill follows (×1.1,
+ * its slots are --chip-h − 8px). The header is then 104px tall (--nav-bottom).
+ */
+@media (max-width: 599px) {
+  .nav {
+    --logo-size: 88px;
+    --chip-h: 44px;
+  }
+
+  .nav__round svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .nav__socials svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* The smallest phones: narrower social slots keep the row on one line. */
 @media (max-width: 379px) {
   .nav__socials .nav__icon {
-    width: 30px;
+    width: 33px;
   }
 }
 

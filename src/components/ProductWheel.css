@@ -69,6 +69,12 @@
   }
 }
 
+@media (max-aspect-ratio: 5/4) and (max-width: 599px) {
+  .wheel__stage {
+    --nav-bottom: 104px; /* phones: the 88px logo (navbar.css) */
+  }
+}
+
 @media (max-aspect-ratio: 5/4) and (min-width: 900px) {
   .wheel__stage {
     --nav-bottom: 128px;

@@ -80,12 +80,18 @@ img {
  */
 .section {
   --frame-edge: max(var(--gutter), (100% - var(--frame-max)) / 2);
-  /* Anchor jumps land below the fixed navbar (its logo: 88px, 128px from 900px). */
+  /* Anchor jumps land below the fixed navbar (its logo: 88px; 104px on phones, 128px from 900px). */
   scroll-margin-top: 88px;
   position: relative;
   z-index: 1;
   padding: var(--section-pad) var(--frame-edge);
   background: var(--benefit-ground);
+}
+
+@media (max-width: 599px) {
+  .section {
+    scroll-margin-top: 104px;
+  }
 }
 
 .section__title {
@@ -235,6 +241,13 @@ img {
   min-height: 70svh;
   padding: calc(var(--nav-bottom) + var(--space-12)) var(--frame-edge) var(--section-pad);
   background: var(--color-bg);
+}
+
+/* Phones: the bigger logo (88px, navbar.css) makes the header 104px. */
+@media (max-width: 599px) {
+  .page {
+    --nav-bottom: 104px;
+  }
 }
 
 @media (min-width: 900px) {
