@@ -28,30 +28,45 @@ jobs:
       SSH_PORT: ${{ vars.SSH_PORT || '22' }}
       WP_PATH: ${{ vars.WP_PATH }}
     steps:
-      - uses: actions/checkout@v4
+      # Production stays unconfigured until launch day: skip with a notice there, fail on staging.
+      - name: Check the target
+        id: target
+        run: |
+          if [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$WP_PATH" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF_NAME" = main ]; then
+            echo "::notice::Production isn't configured yet (SSH_HOST, SSH_USER, WP_PATH): nothing deployed"
+          else
+            echo "::error::Set SSH_HOST, SSH_USER and WP_PATH on the staging environment"
+            exit 1
+          fi
 
-      - uses: pnpm/action-setup@v4
+      - if: steps.target.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.target.outputs.ready == 'true'
+        uses: pnpm/action-setup@v4
         with:
           version: 10
 
-      - uses: actions/setup-node@v4
+      - if: steps.target.outputs.ready == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - if: steps.target.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
 
-      - run: pnpm wp:build
+      - if: steps.target.outputs.ready == 'true'
+        run: pnpm wp:build
 
       - name: Set up the deploy key
+        if: steps.target.outputs.ready == 'true'
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          test -n "$SSH_HOST" && test -n "$SSH_USER" && test -n "$WP_PATH" || {
-            echo "::error::Set SSH_HOST, SSH_USER and WP_PATH on the ${{ github.ref_name == 'main' && 'production' || 'staging' }} environment"
-            exit 1
-          }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
@@ -59,6 +74,7 @@ jobs:
 
       # --delete only inside these two folders, so files removed from the repo disappear from the server too.
       - name: Upload the theme and the plugin
+        if: steps.target.outputs.ready == 'true'
         run: |
           RSH="ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o BatchMode=yes"
           for dir in themes/safrozen plugins/safrozen-core; do
@@ -67,6 +83,7 @@ jobs:
           done
 
       - name: Flush caches
+        if: steps.target.outputs.ready == 'true'
         run: |
           ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
             "cd '$WP_PATH' && wp cache flush && wp rewrite flush" \
