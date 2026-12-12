@@ -13,23 +13,29 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// The flavours' slugs differ by site: "legim-au-lalo" on Local, "legim-express-au-lalo" on staging and
+// production (their titles carried the brand when they were made).
 $flavours = array();
-foreach ( array( 'legim-au-lalo', 'legim-a-l-aubergine', 'legim-a-la-chayotte' ) as $slug ) {
-	$post = get_page_by_path( $slug, OBJECT, 'product' );
+foreach ( array( 'au-lalo', 'a-l-aubergine', 'a-la-chayotte' ) as $name ) {
+	$post = get_page_by_path( "legim-$name", OBJECT, 'product' ) ?: get_page_by_path( "legim-express-$name", OBJECT, 'product' );
 	if ( ! $post ) {
-		WP_CLI::error( "The flavour \"$slug\" is missing." );
+		WP_CLI::error( "The flavour \"legim-$name\" (or \"legim-express-$name\") is missing." );
 	}
 	$flavours[] = $post->ID;
 }
 
+// Each pack by its slugs on the different sites (the 6-pack is "pack-decouverte" on staging).
 $combos = array(
-	'legim-express-trio-economique' => 3,
-	'pack-decouverte'               => 6, // La Boîte Essentielle (Pack 6)
+	3 => array( 'legim-express-trio-economique' ),
+	6 => array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ), // La Boîte Essentielle (Pack 6)
 );
-foreach ( $combos as $slug => $size ) {
-	$post = get_page_by_path( $slug, OBJECT, 'product' );
+foreach ( $combos as $size => $slugs ) {
+	$post = null;
+	foreach ( $slugs as $slug ) {
+		$post = $post ?: get_page_by_path( $slug, OBJECT, 'product' );
+	}
 	if ( ! $post ) {
-		WP_CLI::warning( "No product \"$slug\": skipped." );
+		WP_CLI::warning( 'No product "' . implode( '" or "', $slugs ) . '": skipped.' );
 		continue;
 	}
 	// Through ACF, so the admin shows the values in its fields.
