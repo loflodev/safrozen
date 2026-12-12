@@ -119,6 +119,24 @@
 }
 
 /*
+ * Phones: the photo is short (~236px at 390), so the panel's 24px strip under it read as a
+ * squeezed sliver. It shows a fuller band (32px under the photo, from 30% across, corners
+ * scaled to its size), and the copy starts 32px below the panel instead of 8px.
+ */
+@media (max-width: 599px) {
+  .story__panel {
+    top: 30%;
+    bottom: calc(-1 * var(--space-8));
+    left: 30%;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  }
+
+  .story__copy {
+    padding-top: calc(var(--space-8) + var(--space-8));
+  }
+}
+
+/*
  * Wide landscape: copy left (--story-w), picture right, centred on each other,
  * the panel still running from behind the picture off the section's edge.
  */

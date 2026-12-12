@@ -27,11 +27,12 @@ $face_min = 60;
 $tick_out = 90;
 $arc_r    = 70;
 $words_r  = 112;
-// The brand badge's three lines, clockwise on a circle that starts at 6 o'clock.
+// The brand badge's three lines, clockwise on a circle that starts at 6 o'clock:
+// READY IN centred on top, equal gaps between the three (from their measured lengths).
 $ring_words = array(
-	'PRÊT EN'      => '27%',
-	'READY IN'     => '50%',
-	'LAP PARE NAN' => '75.5%',
+	'PRÊT EN'      => '19.1%',
+	'READY IN'     => '50.1%',
+	'LAP PARE NAN' => '84.9%',
 );
 $id = safrozen_block_id( $block, 'avantages' );
 ?>

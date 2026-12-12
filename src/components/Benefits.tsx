@@ -38,10 +38,12 @@ const ARC_R = 70
 const WORDS_R = 112
 // The brand badge's three lines around the dial, clockwise on a circle that
 // starts at 6 o'clock (offsets: 25% is 9 o'clock, 50% the top, 75% 3 o'clock).
+// READY IN is centred on top and the three gaps between the words are equal
+// (~143 of the ring's 704 units, from the words' measured lengths in Manrope 800).
 const RING_WORDS = [
-  { text: 'PRÊT EN', at: '27%' },
-  { text: 'READY IN', at: '50%' },
-  { text: 'LAP PARE NAN', at: '75.5%' },
+  { text: 'PRÊT EN', at: '19.1%' },
+  { text: 'READY IN', at: '50.1%' },
+  { text: 'LAP PARE NAN', at: '84.9%' },
 ]
 
 // 0 -> 1: how much of the element is on screen. An element taller than the
