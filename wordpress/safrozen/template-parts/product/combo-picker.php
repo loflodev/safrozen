@@ -50,7 +50,7 @@ if ( $combo['min_kinds'] > 1 ) {
 			?>
 			<li class="combo__row<?php echo 0 === $max ? ' combo__row--out' : ''; ?>">
 				<span class="combo__art" style="<?php echo esc_attr( safrozen_field_style( safrozen_product_look( $fid ) ) ); ?>" aria-hidden="true">
-					<?php echo $flavour->get_image_id() ? wp_get_attachment_image( $flavour->get_image_id(), 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) : ''; ?>
+					<?php echo $flavour->get_image_id() ? wp_get_attachment_image( $flavour->get_image_id(), 'thumbnail', false, array( 'alt' => '', 'sizes' => '56px', 'loading' => 'lazy', 'decoding' => 'async' ) ) : ''; ?>
 				</span>
 				<span class="combo__name">
 					<label for="<?php echo esc_attr( $input ); ?>"><?php echo esc_html( $label ); ?></label>

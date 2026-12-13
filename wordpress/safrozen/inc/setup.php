@@ -12,6 +12,13 @@ add_action(
 
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
+		// A width between WordPress's 300 and 600: cards and recipe dishes on ~1.75× phones show about 370–450px, so
+		// without it they got the 600w file (CLAUDE.md §18). Existing images need `wp media regenerate`.
+		add_image_size( 'safrozen-450', 450 );
+		// No "auto" in lazy images' sizes (WordPress 6.7+): with it the browser sizes a picture by its frame, but a
+		// dish or pack photo is contained (narrower than its frame) and a box is cropped (wider), so the measured
+		// sizes this theme prints are the better hint.
+		add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' ) );
 		add_theme_support(

@@ -16,6 +16,25 @@ defined( 'ABSPATH' ) || exit;
 wp_enqueue_style( 'safrozen-info' );
 wp_enqueue_script_module( 'safrozen-info' );
 
+// The header band's kitchen photo is the page's largest paint, but it's a CSS background (info.css), found only once
+// the stylesheet is parsed. Preloaded here, the version the band uses at each width (1280 under 900px, 2048 from).
+add_action(
+	'wp_head',
+	function () {
+		$photos = array(
+			'images/kitchen-bg-1280.webp' => '(max-width: 899px)',
+			'images/kitchen-bg-2048.webp' => '(min-width: 900px)',
+		);
+		foreach ( $photos as $source => $media ) {
+			$file = safrozen_manifest()[ $source ]['file'] ?? '';
+			if ( $file ) {
+				printf( '<link rel="preload" as="image" type="image/webp" href="%s" media="%s">' . "\n", esc_url( safrozen_build_url( $file ) ), esc_attr( $media ) );
+			}
+		}
+	},
+	2
+);
+
 get_header();
 
 while ( have_posts() ) :

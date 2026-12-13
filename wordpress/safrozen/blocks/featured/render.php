@@ -32,6 +32,13 @@ $products = array_filter(
 		foreach ( array_values( $products ) as $i => $product ) :
 			$id   = $product->get_id();
 			$name = $product->get_name();
+			// The picture's frame, measured: 71vw in the phones' swipe row, 87vw to 899px, then 48vw up to 661px. A pack
+			// photo is contained in its 4:3 frame (narrower), a 2:1 box covers it (drawn 1.5× wide), as in
+			// safrozen_product_art().
+			$meta  = wp_get_attachment_metadata( $product->get_image_id() );
+			$ratio = empty( $meta['height'] ) ? 4 / 3 : $meta['width'] / $meta['height'];
+			$scale = 'photo' === safrozen_product_look( $id )['kind'] ? min( 1, 0.75 * $ratio ) : max( 1, 0.75 * $ratio );
+			$sizes = sprintf( '(min-width: 1380px) %1$dpx, (min-width: 900px) %2$.1Fvw, (min-width: 600px) %3$.1Fvw, %4$.1Fvw', 661 * $scale, 48 * $scale, 87 * $scale, 71 * $scale );
 			?>
 			<li class="featured__row" data-reveal-on style="--i: <?php echo (int) $i; ?>">
 				<?php // The frame carries the white stroke and the lift; the panel inside it clips for the circle entrance. ?>
@@ -48,7 +55,7 @@ $products = array_filter(
 								array(
 									/* translators: %s: product name */
 									'alt'      => sprintf( __( 'La boîte %s', 'safrozen' ), $name ),
-									'sizes'    => '(min-width: 900px) 55vw, 100vw',
+									'sizes'    => $sizes,
 									'loading'  => 'lazy',
 									'decoding' => 'async',
 								)
