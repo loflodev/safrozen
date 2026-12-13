@@ -98,3 +98,12 @@
     opacity: 0;
   }
 }
+
+/*
+ * Woo's blockUI veils a block (the order review on each checkout refresh, the cart on an update)
+ * with an inline z-index of 1000, which drew its white veil over the buy bar for the length of the
+ * request. It is kept just under the bar (40): it still covers the block it guards.
+ */
+.blockUI.blockOverlay {
+  z-index: 39 !important; /* blockUI writes its z-index inline */
+}
