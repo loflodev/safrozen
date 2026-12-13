@@ -35,7 +35,7 @@ function distance(a: string, b: string) {
 }
 
 /** The corrected address, or null when the domain looks right (or too far from any known one). */
-export function suggestEmail(value: string): string | null {
+function suggestEmail(value: string): string | null {
   const at = value.lastIndexOf('@')
   if (at < 1) return null
   const local = value.slice(0, at).trim()

@@ -92,12 +92,6 @@ export const StarIcon = (props: IconProps) => (
   </svg>
 )
 
-export const QuoteIcon = (props: IconProps) => (
-  <svg {...base} fill="currentColor" {...props}>
-    <path d="M10 6.5C6.6 7.3 4 10 4 14v4.5h6V12H7.2c.4-1.9 1.6-3.1 3.3-3.6L10 6.5Zm10 0c-3.4.8-6 3.5-6 7.5v4.5h6V12h-2.8c.4-1.9 1.6-3.1 3.3-3.6L20 6.5Z" />
-  </svg>
-)
-
 export const PinIcon = (props: IconProps) => (
   <svg {...stroke} {...props}>
     <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
@@ -153,12 +147,6 @@ export const CheckIcon = (props: IconProps) => (
 export const TrashIcon = (props: IconProps) => (
   <svg {...stroke} {...props}>
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-  </svg>
-)
-
-export const ChevronDownIcon = (props: IconProps) => (
-  <svg {...stroke} {...props}>
-    <path d="m6 9 6 6 6-6" />
   </svg>
 )
 

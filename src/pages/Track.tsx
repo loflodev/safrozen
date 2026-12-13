@@ -5,7 +5,7 @@ import ErrorSummary from '../components/shop/ErrorSummary'
 import Field from '../components/shop/Field'
 import OrderDetails from '../components/shop/OrderDetails'
 import PageHeader from '../components/shop/PageHeader'
-import { email, required, useForm } from '../shop/form'
+import { email, required, useErrorSummary, useForm } from '../shop/form'
 import { trackOrder, type Order } from '../shop/orders'
 import './Track.css'
 
@@ -23,8 +23,7 @@ export default function Track() {
   const [order, setOrder] = useState<Order | null | undefined>(() =>
     initialId && initialEmail ? (trackOrder(initialId, initialEmail) ?? null) : undefined,
   )
-  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
-  const [attempt, setAttempt] = useState(0)
+  const summary = useErrorSummary(form)
 
   return (
     <main id="main" className="page track">
@@ -39,16 +38,14 @@ export default function Track() {
         noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          const errors = form.validate()
-          setSummary(errors)
-          setAttempt((n) => n + 1)
+          const errors = summary.check()
           if (errors.length) return
           const found = trackOrder(form.values.order_id, form.values.order_email)
           setOrder(found ?? null)
           if (found) setParams({ commande: found.id }, { replace: true, preventScrollReset: true })
         }}
       >
-        <ErrorSummary errors={summary.filter((s) => form.errors[s.id as keyof typeof form.errors])} attempt={attempt} />
+        <ErrorSummary errors={summary.errors} attempt={summary.attempt} />
         <div className="track__fields">
           <Field label="Numéro de commande" inputMode="numeric" autoComplete="off" help="Par exemple 1041" {...form.field('order_id')} />
           <Field label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" {...form.field('order_email')} />

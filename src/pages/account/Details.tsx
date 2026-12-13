@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ErrorSummary from '../../components/shop/ErrorSummary'
 import Field from '../../components/shop/Field'
 import { MIN_PASSWORD, useAccount } from '../../shop/account'
-import { email, required, useForm } from '../../shop/form'
+import { email, required, useErrorSummary, useForm } from '../../shop/form'
 
 type Values = Record<string, string>
 
@@ -30,8 +30,7 @@ export default function Details() {
       confirm_new: (v, all) => (all.new_password && v !== all.new_password ? 'Les deux mots de passe ne correspondent pas.' : null),
     },
   )
-  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
-  const [attempt, setAttempt] = useState(0)
+  const summary = useErrorSummary(form)
   const [saved, setSaved] = useState(false)
 
   return (
@@ -40,9 +39,7 @@ export default function Details() {
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        const errors = form.validate()
-        setSummary(errors)
-        setAttempt((n) => n + 1)
+        const errors = summary.check()
         setSaved(!errors.length)
         if (errors.length) return
         const v = form.values
@@ -50,7 +47,7 @@ export default function Details() {
         form.set({ current_password: '', new_password: '', confirm_new: '' })
       }}
     >
-      <ErrorSummary errors={summary.filter((s) => form.errors[s.id])} attempt={attempt} />
+      <ErrorSummary errors={summary.errors} attempt={summary.attempt} />
       <div role="status">{saved && <p className="notice notice--success">Vos informations sont enregistrées.</p>}</div>
       <div className="form-grid form-grid--2">
         <Field label="Prénom" autoComplete="given-name" {...form.field('firstName')} />

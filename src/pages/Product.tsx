@@ -12,6 +12,7 @@ import { MAX_QTY, useCart } from '../shop/cart'
 import { comboAvailable, comboCta, defaultMix, demand, flavourName, isShowcase, mixError, showcaseCombo, type Mix } from '../shop/combo'
 import { formatPrice, titleParts } from '../shop/format'
 import { phone } from '../shop/phone'
+import PriceValue from '../components/shop/PriceValue'
 import NotFound from './NotFound'
 import './Product.css'
 
@@ -115,20 +116,7 @@ function Product({ slug }: { slug: string }) {
 
           {!showcase && (
             <p className="price product__price">
-              {item.regularPrice && item.regularPrice > item.price ? (
-                <>
-                  <del>
-                    <span className="visually-hidden">Le prix initial était : </span>
-                    {formatPrice(item.regularPrice)}
-                  </del>
-                  <ins>
-                    <span className="visually-hidden">Le prix actuel est : </span>
-                    {formatPrice(item.price)}
-                  </ins>
-                </>
-              ) : (
-                formatPrice(item.price)
-              )}
+              <PriceValue item={item} />
             </p>
           )}
 

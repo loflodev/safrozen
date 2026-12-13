@@ -49,6 +49,22 @@ export function useForm<V extends Record<string, string>>(initial: V, rules: Par
   return { values, errors, field, validate, set, submitCount, setErrors }
 }
 
+/**
+ * The error summary of a form (ErrorSummary.tsx): `check` validates every field (or `names`), fills the summary and
+ * counts the attempt (which moves focus to the summary); fixed fields drop out of `errors` as they're corrected.
+ */
+export function useErrorSummary<V extends Record<string, string>>(form: ReturnType<typeof useForm<V>>) {
+  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
+  const [attempt, setAttempt] = useState(0)
+  const check = (names?: (keyof V & string)[]) => {
+    const errors = form.validate(names)
+    setSummary(errors)
+    setAttempt((n) => n + 1)
+    return errors
+  }
+  return { errors: summary.filter((s) => form.errors[s.id as keyof V]), attempt, check, clear: () => setSummary([]) }
+}
+
 export const required =
   (message: string) =>
   (v: string): string | null =>

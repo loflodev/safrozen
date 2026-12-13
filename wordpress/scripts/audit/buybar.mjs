@@ -7,13 +7,19 @@
  *   AUDIT_URL=https://site.safrozen.com npm run buybar  (staging)
  *
  * Each run starts with an empty cart (a fresh browser) and places no order. Exits 1 on any mismatch.
+ *
+ * It needs a flavour sold alone (a quantity field). It takes the first shop card with a quick add; when every flavour
+ * is "Vitrine seulement" it turns Aubergine's switch off for the run on Local (WP-CLI) and puts it back after. Elsewhere
+ * it stops and says so.
  */
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { CHROME, H } from './pages.mjs';
+import { showcase } from './wp.mjs';
 
-// A single flavour (the packs are combos now, with a flavour picker instead of a quantity: combo.mjs).
-const PRODUCT = '/produit/legim-a-l-aubergine/';
+// The packs are combos, with a flavour picker instead of a quantity (combo.mjs): the test needs a single flavour.
+const AUBERGINE = 26;
+const LOCAL = H.includes('safrozen.local');
 const COUPON = 'BIENVENUE10';
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
@@ -33,8 +39,28 @@ const $ = (s) => page.locator(s);
 const bar = (which) => $(`[data-buy-bar="${which}"] .buy-bar__price`).innerText().then(amount);
 const qty = () => $('#qty').inputValue().then(Number);
 
+// A flavour sold alone: a shop card with a quick add (not "Composer", not a showcase card).
+const soldAlone = async () => {
+  await page.goto(`${H}/boutique/`);
+  return page.locator('.product-card:has([data-add-to-cart]) a.product-card__link, .product-card:has([data-add-to-cart]) h2 a, .product-card:has([data-add-to-cart]) h3 a').first().getAttribute('href').catch(() => null);
+};
+let PRODUCT = await soldAlone();
+let restore = null;
+if (!PRODUCT && LOCAL && showcase(AUBERGINE)) {
+  showcase(AUBERGINE, false);
+  restore = () => showcase(AUBERGINE, true);
+  PRODUCT = await soldAlone();
+}
+if (!PRODUCT) {
+  console.error('No flavour is sold alone (every one is "Vitrine seulement"): nothing to test on a product page.');
+  await browser.close();
+  process.exit(1);
+}
+process.on('exit', () => restore?.());
+console.log(`product: ${PRODUCT}`);
+
 /* 1. Product page: price × quantity. */
-await page.goto(H + PRODUCT);
+await page.goto(PRODUCT.startsWith('http') ? PRODUCT : H + PRODUCT);
 const unit = await bar('product');
 check('product, quantity 1', unit, unit);
 await $('form[data-add-form] [data-step="1"]').click();

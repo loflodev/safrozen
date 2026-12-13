@@ -10,35 +10,21 @@
  *
  *   npm run showcase          (safrozen.local, WP-CLI through Local's MySQL socket)
  *
- * It turns the switch off again, and its test order is cancelled and deleted: the shop ends as it began.
+ * It puts Lalo's switch back as it found it, and its test order is cancelled and deleted: the shop ends as it began.
  * Exits 1 on any failure.
  */
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { chromium } from 'playwright';
 import { CHROME, H } from './pages.mjs';
+import { showcase as vitrine, wp } from './wp.mjs';
 
 const LALO = 23;
-const LALO_PAGE = '/produit/legim-au-lalo/';
+const LALO_PAGE = '/produit/legim-express-au-lalo/';
 const TRIO = 33;
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const SITE = `${homedir()}/Local Sites/safrozen/app/public`;
-
-// WP-CLI on Local (its MySQL listens on a socket): php code in, its output back.
-const sock = execSync('ls -d ~/Library/Application\\ Support/Local/run/*/mysql/mysqld.sock | head -1', { shell: '/bin/zsh' }).toString().trim();
-const wp = (php) =>
-  execSync(`php -d memory_limit=1024M -d mysqli.default_socket="${sock}" "$(command -v wp)" eval-file -`, {
-    cwd: SITE,
-    input: `<?php ${php}`,
-    shell: '/bin/zsh',
-    stdio: ['pipe', 'pipe', 'ignore'],
-  })
-    .toString()
-    .split('\n')
-    .filter((l) => l && !l.startsWith('Deprecated'))
-    .join('\n');
-const showcase = (on) => wp(on ? `update_post_meta(${LALO}, 'showcase_only', 1);` : `delete_post_meta(${LALO}, 'showcase_only');`);
+const showcase = (on) => vitrine(LALO, on);
+// Lalo's switch as it was before the run, put back at the end.
+const wasShowcase = vitrine(LALO);
 const laloStock = () => Number(wp(`echo wc_get_product(${LALO})->get_stock_quantity();`));
 
 const failures = [];
@@ -134,7 +120,7 @@ try {
   await page.goto(H + LALO_PAGE);
   ok('6. switch off: the page has its price and form again', (await $('form[data-add-form]').count()) === 1 && (await $('.product__price').count()) === 1);
 } finally {
-  showcase(false);
+  showcase(wasShowcase);
   await browser.close();
 }
 

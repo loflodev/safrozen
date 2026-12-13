@@ -3,7 +3,7 @@ const money = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD
 const day = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** A product name as the product page sets it: the brand line and the rest ("- Trio" → "Trio"). */
-export const BRAND = 'Legim Express'
+const BRAND = 'Legim Express'
 export function titleParts(name: string) {
   if (!name.toLowerCase().startsWith(BRAND.toLowerCase())) return { brand: '', rest: name }
   const rest = name.slice(BRAND.length).replace(/^[\s\-–—:]+/u, '')

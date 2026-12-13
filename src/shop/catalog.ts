@@ -41,7 +41,7 @@ export const salePercent = (item: CatalogItem) =>
   item.regularPrice && item.regularPrice > item.price ? Math.max(1, Math.round(((item.regularPrice - item.price) / item.regularPrice) * 100)) : null
 
 // TODO: mirrors WordPress's per-product "Vitrine seulement" switch; true shows the three legims as showcase only.
-export const SHOWCASE_DEMO = false
+const SHOWCASE_DEMO = false
 
 const field = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const PREP = [
@@ -204,7 +204,7 @@ export const PAYMENT = [
 // Réglages Safrozen › "Moyens de paiement masqués à la commande" (WordPress): these ids
 // aren't offered for now. The card stays first (the default); never all are hidden.
 // TODO: mirrors the WordPress setting.
-export const PAYMENT_HIDDEN: string[] = []
+const PAYMENT_HIDDEN: string[] = []
 const shown = PAYMENT.filter((p) => !PAYMENT_HIDDEN.includes(p.id))
 export const PAYMENT_OFFERED = shown.length ? shown : PAYMENT
 

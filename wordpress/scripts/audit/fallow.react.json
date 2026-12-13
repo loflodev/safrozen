@@ -1,0 +1,4 @@
+{
+  "entry": ["vite.config.ts"],
+  "ignorePatterns": ["wordpress/**", "public/**", "dist/**"]
+}

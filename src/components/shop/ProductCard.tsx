@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useCart } from '../../shop/cart'
 import { phone, useAdded } from '../../shop/phone'
-import { formatPrice } from '../../shop/format'
+import PriceValue from './PriceValue'
 import { salePercent, type CatalogItem } from '../../shop/catalog'
 import { comboAvailable, comboCta, isShowcase, showcaseCombo } from '../../shop/combo'
 import { ArrowRightIcon, CheckIcon, PlusIcon } from '../icons'
@@ -48,20 +48,7 @@ export default function ProductCard({ item, onAdded }: { item: CatalogItem; onAd
         ) : (
         <div className="product-card__buy">
           <p className="price">
-            {sale && item.regularPrice ? (
-              <>
-                <del>
-                  <span className="visually-hidden">Le prix initial était : </span>
-                  {formatPrice(item.regularPrice)}
-                </del>
-                <ins>
-                  <span className="visually-hidden">Le prix actuel est : </span>
-                  {formatPrice(item.price)}
-                </ins>
-              </>
-            ) : (
-              formatPrice(item.price)
-            )}
+            <PriceValue item={item} />
           </p>
           {soldOut ? (
             <p className="product-card__soldout">Bientôt de retour</p>

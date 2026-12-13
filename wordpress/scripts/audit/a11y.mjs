@@ -28,12 +28,24 @@ for (const [w, h, mob] of [[1440, 900, false], [390, 844, true]]) {
   }
   // states
   await page.goto(H + '/', { waitUntil: 'networkidle' });
-  if (mob) { await page.click('.nav__toggle'); await page.waitForTimeout(500); await audit(page, `${w} STATE mobile menu open`); await page.keyboard.press('Escape'); }
-  await page.goto(H + '/?add-to-cart=23', { waitUntil: 'networkidle' });
+  // Let the sections' entrances finish first (the menu opens over them; half-faded text reads as low contrast).
+  const settle = async () => { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }); await page.waitForTimeout(1500); };
+  if (mob) { await settle(); await page.click('.nav__toggle'); await page.waitForTimeout(900); await audit(page, `${w} STATE mobile menu open`); await page.keyboard.press('Escape'); }
+  // A Trio with one of each flavour in the cart (the flavours may be showcase-only, so not sold alone), through the
+  // Store API as cart.ts adds it.
+  await page.evaluate(async () => {
+    const nonce = JSON.parse(document.getElementById('safrozen-config')?.textContent || '{}').nonce;
+    const ids = await fetch('/wp-json/wc/store/v1/products?per_page=50').then((r) => r.json());
+    const by = (slug) => ids.find((p) => p.slug.endsWith(slug))?.id;
+    await fetch('/wp-json/wc/store/v1/cart/add-item', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Nonce: nonce },
+      body: JSON.stringify({ id: by('trio-economique'), quantity: 1, mix: { [by('au-lalo')]: 1, [by('a-l-aubergine')]: 1, [by('a-la-chayotte')]: 1 } }) });
+  });
   await page.goto(H + '/', { waitUntil: 'networkidle' });
   await page.click('[data-cart-open]'); await page.waitForTimeout(700); await audit(page, `${w} STATE mini-cart open`);
   // focus trap check in mini-cart
-  const trap = []; for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); trap.push(await page.evaluate(() => !!document.activeElement?.closest('dialog'))); }
+  // Tab from the last control reaches the browser's own toolbar (focus on <body>) before cycling back: a native modal
+  // <dialog> does that, and it isn't the page behind.
+  const trap = []; for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); trap.push(await page.evaluate(() => !!document.activeElement?.closest('dialog') || document.activeElement === document.body)); }
   res.push({ label: `${w} KEY mini-cart focus stays inside`, value: trap.every(Boolean) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   res.push({ label: `${w} KEY mini-cart closes on Escape`, value: await page.evaluate(() => !document.querySelector('dialog[open]')) });
@@ -44,7 +56,7 @@ for (const [w, h, mob] of [[1440, 900, false], [390, 844, true]]) {
   await page.goto(H + '/mon-compte/', { waitUntil: 'networkidle' });
   const sw = page.locator('a[href="#inscription"]').first(); if (await sw.count()) { await sw.click(); await page.waitForTimeout(900); await audit(page, `${w} STATE sign-up pane`); }
   await page.goto(H + '/faq/', { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await audit(page, `${w} STATE faq all open`);
+  await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await settle(); await audit(page, `${w} STATE faq all open`);
   // keyboard: first tab stops + focus outline
   if (!mob) {
     await page.goto(H + '/boutique/', { waitUntil: 'networkidle' });

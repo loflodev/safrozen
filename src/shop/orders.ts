@@ -89,7 +89,7 @@ const SEED: Order[] = [
 
 export const DEMO_ACCOUNT_ADDRESS = DEMO_ADDRESS
 
-export function allOrders(): Order[] {
+function allOrders(): Order[] {
   return [...load<Order[]>(KEY, []), ...SEED]
 }
 

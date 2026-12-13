@@ -90,9 +90,12 @@ trio = cart.items.filter((i) => i.name.includes('Trio'));
 const merged = trio.find((i) => i.item_data?.[0]?.value === '2 × Lalo, 1 × Chayotte');
 ok('3. same mix merged (×2), another mix is a new line', merged?.quantity === 2 && trio.length === 2, trio.map((i) => `${i.quantity}× ${i.item_data?.[0]?.value}`).join(' | '));
 
-/* 4. Lalo left: stock − 4 (two Trios of 2) − what the second mix takes. Asking more is refused, naming Lalo. */
+/* 4. Lalo left: stock − 4 (two Trios of 2) − what the second mix takes. Asking more, as all-Lalo Trios, is refused,
+   naming Lalo. Through a combo, not single boxes: a showcase Lalo can't be bought alone at all, which would pass
+   this check for the wrong reason. */
 const laloLeft = before[0] - cart.items.reduce((n, i) => n + (i.item_data?.[0]?.value.match(/(\d+) × Lalo/)?.[1] ?? 0) * i.quantity, 0);
-const tooMany = await api('cart/add-item', { id: LALO, quantity: laloLeft + 1 });
+const trioId = cart.items.find((i) => i.name.includes('Trio')).id;
+const tooMany = await api('cart/add-item', { id: trioId, quantity: Math.floor(laloLeft / 3) + 1, mix: { [LALO]: 3 } });
 ok('4. too much Lalo is refused, naming it', tooMany.status >= 400 && /Lalo/.test(tooMany.json.message ?? ''), tooMany.json.message);
 
 /* 5. Pay (Interac): each flavour goes down by its boxes; the Trio keeps no stock of its own. */

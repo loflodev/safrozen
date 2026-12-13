@@ -3,7 +3,7 @@
 // sections; a section without a heading continues the text above it. A body block is a
 // paragraph, or a list when it's an array. `contact` ends the page with the contact card.
 export type InfoBlock = string | string[]
-export type InfoPage = {
+type InfoPage = {
   slug: string
   title: string
   lede: string
@@ -13,7 +13,7 @@ export type InfoPage = {
   sections: { heading?: string; body: InfoBlock[] }[]
 }
 
-export const INFO_PAGES: InfoPage[] = [
+const INFO_PAGES: InfoPage[] = [
   {
     slug: 'notre-histoire',
     title: 'Notre Histoire',

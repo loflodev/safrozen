@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import AddressFields from '../../components/shop/AddressFields'
 import ErrorSummary from '../../components/shop/ErrorSummary'
 import Field from '../../components/shop/Field'
 import { useAccount } from '../../shop/account'
 import { addressRules, addressValues, toAddress, type AddressPrefix } from '../../shop/address'
-import { phone, useForm, type Validator } from '../../shop/form'
+import { phone, useErrorSummary, useForm, type Validator } from '../../shop/form'
 
 type Values = Record<string, string>
 
@@ -21,8 +21,7 @@ export default function AddressEdit() {
     [prefix],
   )
   const form = useForm<Values>({ ...addressValues(prefix, current), phone: current?.phone ?? '' }, rules)
-  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
-  const [attempt, setAttempt] = useState(0)
+  const summary = useErrorSummary(form)
 
   return (
     <form
@@ -30,16 +29,14 @@ export default function AddressEdit() {
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        const errors = form.validate()
-        setSummary(errors)
-        setAttempt((n) => n + 1)
+        const errors = summary.check()
         if (errors.length) return
         update({ [prefix]: toAddress(prefix, form.values, form.values.phone.trim() || undefined) })
         navigate('/mon-compte/adresses', { state: { saved: true } })
       }}
     >
       <h2 className="panel__title">{prefix === 'billing' ? 'Adresse de facturation' : 'Adresse de livraison'}</h2>
-      <ErrorSummary errors={summary.filter((s) => form.errors[s.id])} attempt={attempt} />
+      <ErrorSummary errors={summary.errors} attempt={summary.attempt} />
       <AddressFields prefix={prefix} section={prefix} field={(n) => form.field(n)} />
       {prefix === 'billing' && (
         <div className="form-grid form-grid--2">

@@ -16,7 +16,7 @@ import Field from '../components/shop/Field'
 import PageHeader from '../components/shop/PageHeader'
 import { fieldVars } from '../shop/catalog'
 import { PRODUCTS } from '../components/products'
-import { email, phone, required, useForm } from '../shop/form'
+import { email, phone, required, useErrorSummary, useForm } from '../shop/form'
 import './Contact.css'
 
 const SUBJECTS = ['Une commande', 'La livraison', 'Nos produits', 'Trouver un magasin', 'Devenir partenaire', 'Autre chose']
@@ -46,8 +46,7 @@ export default function Contact() {
       message: (v) => (v.trim().length >= 10 ? null : 'Écrivez votre message (au moins 10 caractères).'),
     },
   )
-  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
-  const [attempt, setAttempt] = useState(0)
+  const summary = useErrorSummary(form)
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const sentRef = useRef<HTMLDivElement>(null)
 
@@ -170,9 +169,7 @@ export default function Contact() {
             onSubmit={(e) => {
               e.preventDefault()
               if (state === 'sending') return
-              const errors = form.validate()
-              setSummary(errors)
-              setAttempt((n) => n + 1)
+              const errors = summary.check()
               if (errors.length) return
               setState('sending')
               window.setTimeout(() => setState('sent'), SEND_MS)
@@ -181,7 +178,7 @@ export default function Contact() {
             <h2 className="panel__title" id="contact-form-title">
               Envoyez-nous un message
             </h2>
-            <ErrorSummary errors={summary.filter((s) => form.errors[s.id as keyof typeof form.errors])} attempt={attempt} />
+            <ErrorSummary errors={summary.errors} attempt={summary.attempt} />
             <div className="form-grid form-grid--2">
               <Field label="Nom complet" autoComplete="name" placeholder="Marie Tremblay" full {...form.field('name')} />
               <Field

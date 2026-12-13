@@ -6,7 +6,7 @@ import { guardBusy, setBusy } from './busy'
 import { initBuyBar, setBarPrice } from './buyBar'
 import type { CartEvent } from './cart'
 import { initEmailHint } from './emailHint'
-import { check, refreshSummary, show, summarize, validate, type Control } from './form'
+import { refreshSummary, show, summarize, validate, watchFields, type Control } from './form'
 import { initStepper } from './stepper'
 
 /*
@@ -169,18 +169,7 @@ function initCheckout(form: HTMLFormElement) {
   }
 
   // Each field is checked on blur and its error clears as soon as it's fixed (form.ts's rules).
-  form.addEventListener('focusout', (e) => {
-    const el = e.target as Control
-    if (!el.dataset?.rule || (!el.value && !el.hasAttribute('aria-invalid'))) return
-    show(el, check(el, form))
-    refreshSummary(form)
-  })
-  form.addEventListener('input', (e) => {
-    const el = e.target as Control
-    if (!el.dataset?.rule || !el.hasAttribute('aria-invalid')) return
-    show(el, check(el, form))
-    refreshSummary(form)
-  })
+  watchFields(form)
   form.addEventListener('change', (e) => {
     const el = e.target as HTMLInputElement
     if (el.id === 'terms' && el.checked) show(el, null)

@@ -14,7 +14,7 @@ import { useAccount } from '../shop/account'
 import { addressComplete, addressNames, addressRules, addressValues, toAddress, type AddressPrefix } from '../shop/address'
 import { useCart } from '../shop/cart'
 import { DELIVERY, DELIVERY_OFFERED, PAYMENT_OFFERED, STANDARD_ONLY } from '../shop/catalog'
-import { email, phone, useForm, type Validator } from '../shop/form'
+import { email, phone, useErrorSummary, useForm, type Validator } from '../shop/form'
 import { formatPrice, localDay } from '../shop/format'
 import { mixText } from '../shop/combo'
 import { suggestEmail } from '../shop/emailHint'
@@ -49,8 +49,6 @@ export default function Checkout() {
   const { user } = useAccount()
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
-  const [summary, setSummary] = useState<{ id: string; message: string }[]>([])
-  const [attempt, setAttempt] = useState(0)
   const [paying, setPaying] = useState(false)
   const [placed, setPlaced] = useState(false)
   const stepRef = useRef<HTMLHeadingElement>(null)
@@ -92,6 +90,7 @@ export default function Checkout() {
     },
     rules,
   )
+  const summary = useErrorSummary(form)
   const v = form.values
   const [emailLeft, setEmailLeft] = useState(false)
 
@@ -152,7 +151,7 @@ export default function Checkout() {
 
   const goTo = (n: number) => {
     setStep(n)
-    setSummary([])
+    summary.clear()
     // Move focus to the new step's heading so keyboard and screen reader users follow.
     requestAnimationFrame(() => stepRef.current?.focus())
   }
@@ -163,9 +162,7 @@ export default function Checkout() {
     // Enter in an open name or contact block answers that block only.
     const open = BLOCKS[frontier]
     if (step === 0 && open && BLOCK_FIELDS[open]) return void confirm(open)
-    const errors = form.validate(STEP_FIELDS[step])
-    setSummary(errors)
-    setAttempt((n) => n + 1)
+    const errors = summary.check(STEP_FIELDS[step])
     if (errors.length) return
     if (step < 2) return goTo(step + 1)
 
@@ -213,7 +210,7 @@ export default function Checkout() {
 
           <form id="checkout-form" className="panel checkout__step" onSubmit={submitStep} noValidate>
             {/* Fixed fields drop out of the summary as they are corrected. */}
-            <ErrorSummary errors={summary.filter((e) => form.errors[e.id])} attempt={attempt} />
+            <ErrorSummary errors={summary.errors} attempt={summary.attempt} />
 
             {step === 0 && (
               <>

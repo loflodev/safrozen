@@ -49,7 +49,7 @@ const sessionToken = () => {
 }
 
 /** "h2t1r2" → "H2T 1R2"; anything else is left as typed. */
-export const formatPostcode = (v: string) => {
+const formatPostcode = (v: string) => {
   const raw = v.replace(/\s/g, '').toUpperCase()
   return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(raw) ? `${raw.slice(0, 3)} ${raw.slice(3)}` : v.trim()
 }

@@ -133,23 +133,29 @@ export function refreshSummary(form: HTMLFormElement) {
   if (!left) box?.replaceChildren()
 }
 
-function initForm(form: HTMLFormElement) {
-  const controls = () => [...form.querySelectorAll<Control>('[data-rule]')].filter((el) => !el.closest('[inert]'))
-  const refresh = () => refreshSummary(form)
-
+/**
+ * Live checks (CLAUDE.md §17): a ruled field is checked on blur once it holds something (or already shows an error),
+ * and an error clears as soon as it's fixed; the summary drops fixed fields. Shared by every form and the checkout.
+ */
+export function watchFields(form: HTMLFormElement) {
   form.addEventListener('focusout', (e) => {
     const el = e.target as Control
-    if (!el.dataset?.rule) return
-    if (!el.value && !el.hasAttribute('aria-invalid')) return
+    if (!el.dataset?.rule || (!el.value && !el.hasAttribute('aria-invalid'))) return
     show(el, check(el, form))
-    refresh()
+    refreshSummary(form)
   })
   form.addEventListener('input', (e) => {
     const el = e.target as Control
     if (!el.dataset?.rule || !el.hasAttribute('aria-invalid')) return
     show(el, check(el, form))
-    refresh()
+    refreshSummary(form)
   })
+}
+
+function initForm(form: HTMLFormElement) {
+  const controls = () => [...form.querySelectorAll<Control>('[data-rule]')].filter((el) => !el.closest('[inert]'))
+
+  watchFields(form)
   form.addEventListener('submit', (e) => {
     if (form.dataset.busy !== undefined) {
       e.preventDefault()

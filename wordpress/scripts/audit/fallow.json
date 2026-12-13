@@ -2,20 +2,25 @@
   "entry": [
     "wordpress/src/js/main.ts",
     "wordpress/src/js/info.ts",
+    "wordpress/src/js/contact.ts",
     "wordpress/src/js/locator.ts",
     "wordpress/src/js/account.ts",
     "wordpress/src/js/product.ts",
     "wordpress/src/js/checkout.ts",
     "wordpress/src/js/blocks/*.ts",
+    "wordpress/src/css/editor.css",
+    "wordpress/src/css/shop.css",
+    "wordpress/src/css/recipes-page.css",
+    "wordpress/src/css/blocks/*.css",
     "wordpress/vite.config.ts",
     "wordpress/scripts/*.mjs"
   ],
   "ignorePatterns": [
     "src/**",
+    "index.html",
+    "vite.config.ts",
     "wordpress/safrozen/**",
-    "wordpress/safrozen-core/**",
-    "public/**",
-    "dist/**",
     "wordpress/scripts/audit/**"
-  ]
+  ],
+  "ignoreDependencies": ["react", "react-dom", "react-router", "playwright"]
 }
