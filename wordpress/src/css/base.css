@@ -126,6 +126,13 @@ img {
   margin: 0;
 }
 
+/* Phones: a tighter title → content step, so a section's cards fit one screen with it. */
+@media (max-width: 599px) {
+  .section__head {
+    margin-bottom: var(--space-8);
+  }
+}
+
 @media (min-width: 900px) {
   .section__head {
     grid-template-columns: 1fr minmax(0, 28rem);
@@ -637,4 +644,95 @@ select.field__control {
 .address-block {
   font-style: normal;
   line-height: 1.6;
+}
+
+/*
+ * Phones (under 600px): a list marked .swipe-row (Featured, Recipes, Testimonials) becomes one
+ * row of cards that scrolls sideways, one card per swipe (scroll snap), so the section fits one
+ * screen. Each card is 86% wide and the next one peeks in. The row runs to the screen's edges
+ * and keeps room above and below for the cards' lift. Dots under it: swipeDots.ts.
+ * Scoped to .section so it outranks each list's own grid, whichever stylesheet loads last.
+ */
+@media (max-width: 599px) {
+  .section .swipe-row {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: var(--space-4);
+    margin-inline: calc(-1 * var(--frame-edge));
+    margin-block: calc(-1 * var(--space-4)) calc(-1 * var(--space-8));
+    padding: var(--space-4) var(--frame-edge) var(--space-8);
+    scroll-padding-inline: var(--frame-edge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .section .swipe-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section .swipe-row > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .section .swipe-row:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .swipe-dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .swipe-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--benefit-line);
+    transition:
+      width var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* The current card: a longer pill in the brand orange (a UI mark, 3.08:1 on cream). */
+  .swipe-dots span[data-on] {
+    width: 20px;
+    background: var(--orange-500);
+  }
+}
+
+@media (min-width: 600px) {
+  .swipe-dots {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-dots span {
+    transition: none;
+  }
+}
+
+/*
+ * Phones: Featured, Recipes, Testimonials and the Newsletter each take one whole screen and centre
+ * their content in it. The large viewport (lvh) is the screen with Safari's toolbar tucked away;
+ * its toolbar floats over the page, so a shorter section let the next one show under it. The top
+ * padding clears the compact navbar. Partners (a strip) and the footer keep their own height;
+ * Benefits and the Story do the same in their own stylesheets.
+ */
+@media (max-width: 599px) {
+  .section:is(.featured, .recipes, .testimonials, .newsletter) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100lvh;
+    padding-top: calc(var(--nav-compact-bottom) + var(--space-8));
+  }
 }

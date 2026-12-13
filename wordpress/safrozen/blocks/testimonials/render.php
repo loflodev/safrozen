@@ -35,7 +35,7 @@ $stars   = str_repeat( safrozen_icon( 'star' ), 5 );
 		<?php endif; ?>
 	</div>
 
-	<ul class="testimonials__list">
+	<ul class="testimonials__list swipe-row" data-swipe aria-label="<?php echo esc_attr( safrozen_field( 'title' ) ); ?>">
 		<?php
 		foreach ( $reviews as $i => $review ) :
 			$name   = get_the_title( $review );

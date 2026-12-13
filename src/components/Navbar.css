@@ -1,6 +1,7 @@
 /*
  * Fixed header with no bar of its own: logo, menu chip, socials chip and cart
- * float as separate parts. Sizes are fixed; nothing changes on scroll.
+ * float as separate parts. Sizes are fixed, except on phones, where the logo shrinks while
+ * scrolling down (below).
  */
 .nav {
   --logo-size: 112px;
@@ -355,5 +356,49 @@
     transition:
       opacity var(--dur-fast) var(--ease-out),
       visibility 0s linear var(--dur-fast);
+  }
+}
+
+/*
+ * Phones: while the page scrolls down the logo shrinks to 56px and the navbar rises to 8px
+ * from the top; the first scroll up brings it back (navShrink.ts sets data-compact). Only
+ * transforms move, and the chips keep their 44px (they rise 16px to stay centred on the logo).
+ * The compact navbar ends 64px from the top (--nav-compact-bottom).
+ */
+@media (max-width: 599px) {
+  .nav,
+  .nav__logo,
+  .nav__end {
+    transition: translate var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  }
+
+  .nav__logo {
+    transform-origin: 0 0;
+  }
+
+  .nav[data-compact] {
+    translate: -50% calc(-1 * var(--space-2));
+  }
+
+  .nav[data-compact] .nav__logo {
+    scale: calc(56 / 88);
+  }
+
+  .nav[data-compact] .nav__end {
+    translate: 0 -16px;
+  }
+
+  .nav[data-compact],
+  .nav[data-compact] .nav__logo,
+  .nav[data-compact] .nav__end {
+    transition-duration: var(--dur-base);
+  }
+}
+
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav__logo,
+  .nav__end {
+    transition: none;
   }
 }

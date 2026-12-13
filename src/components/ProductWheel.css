@@ -452,3 +452,15 @@
     transform: none;
   }
 }
+
+/*
+ * Phones: the hero fills the large viewport (Safari's toolbar tucked away). Its toolbar floats over
+ * the page, so at 100svh the next section showed under it. The art keeps its svh geometry; the
+ * field's own blend fills the extra room at the bottom.
+ */
+@media (max-width: 599px) {
+  .wheel,
+  .wheel__stage {
+    height: 100lvh;
+  }
+}

@@ -31,7 +31,7 @@ $archive = safrozen_recipes_url();
 		</a>
 	</div>
 
-	<ol class="recipes__list">
+	<ol class="recipes__list swipe-row" data-swipe aria-label="<?php echo esc_attr( safrozen_field( 'title' ) ); ?>">
 		<?php foreach ( $posts as $i => $recipe ) : ?>
 			<li class="recipe" style="--i: <?php echo (int) $i; ?>">
 				<?php get_template_part( 'template-parts/recipe-card', null, array( 'post' => $recipe ) ); ?>

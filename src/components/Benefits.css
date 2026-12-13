@@ -311,6 +311,33 @@
   }
 }
 
+/*
+ * Phones (under 600px): the section fits one screen under the navbar. A smaller dial, less room
+ * around it and slimmer card rows (the 44px icon chip sets their height).
+ */
+@media (max-width: 599px) {
+  .benefits {
+    --dial-size: 15rem;
+    align-content: center;
+    /* One whole screen, like the sections below (base.css); the title clears the compact navbar. */
+    min-height: 100vh;
+    min-height: 100lvh;
+    padding-top: calc(var(--nav-compact-bottom) + var(--space-8));
+  }
+
+  .benefits__dial {
+    margin-block: var(--space-8);
+  }
+
+  .benefits__list {
+    gap: var(--space-3);
+  }
+
+  .benefit-card {
+    padding: var(--space-4) var(--space-6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .benefits[data-reveal]:not([data-in]) .benefits__title,
   .benefits[data-reveal]:not([data-in]) .benefits__dial,

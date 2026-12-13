@@ -21,6 +21,7 @@ import {
   UserIcon,
 } from './icons'
 import './Navbar.css'
+import { initNavShrink } from './navShrink'
 
 // Hash links point at landing sections; off the landing they go to "/#…".
 // Accueil is the home page; on the landing itself it scrolls back to the hero.
@@ -89,6 +90,10 @@ export default function Navbar() {
     return href.startsWith('#') && !onHome ? `/${href}` : href
   }
 
+  // Phones: the logo shrinks while scrolling down (navShrink.ts).
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => (navRef.current ? initNavShrink(navRef.current) : undefined), [])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -102,7 +107,7 @@ export default function Navbar() {
   const groups = [...GROUPS, { id: 'compte', title: 'Mon compte', items: user ? ACCOUNT_IN : ACCOUNT_OUT }]
 
   return (
-    <header className="nav" data-open={open}>
+    <header className="nav" data-open={open} ref={navRef}>
       <Link className="nav__brand" to={onHome ? '#accueil' : '/'} aria-label="Legim Express, accueil" onClick={close}>
         <img
           className="nav__logo"

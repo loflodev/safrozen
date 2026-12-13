@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Link } from 'react-router'
 import { useReveal } from './reveal'
 import './Story.css'
 
@@ -18,7 +19,7 @@ export default function Story() {
   useReveal(sectionRef)
 
   // Entrance order: the picture first, then each line (--i in Story.css).
-  const lines = ['kicker', 'title', ...STORY.map((_, i) => `para-${i}`), 'tagline']
+  const lines = ['kicker', 'title', ...STORY.map((_, i) => `para-${i}`), 'tagline', 'more']
   const order = (key: string) => ({ '--i': lines.indexOf(key) + 1 }) as React.CSSProperties
 
   return (
@@ -54,6 +55,12 @@ export default function Story() {
         ))}
         <p className="story__line story__tagline" style={order('tagline')}>
           Gagner du temps avec Legim Express !
+        </p>
+        {/* Phones show only the first paragraph (Story.css); this leads to the whole story. */}
+        <p className="story__line story__more" style={order('more')}>
+          <Link className="link" to="/notre-histoire">
+            Lire notre histoire
+          </Link>
         </p>
       </div>
     </section>

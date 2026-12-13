@@ -46,5 +46,12 @@ $i = 0;
 		<?php if ( $tagline ) : ?>
 			<p class="story__line story__tagline" style="--i: <?php echo (int) ++$i; ?>"><?php echo esc_html( $tagline ); ?></p>
 		<?php endif; ?>
+		<?php
+		// Phones show only the first paragraph (story.css); this leads to the whole story.
+		$full = get_page_by_path( 'notre-histoire' );
+		if ( $full ) :
+			?>
+			<p class="story__line story__more" style="--i: <?php echo (int) ++$i; ?>"><a class="link" href="<?php echo esc_url( get_permalink( $full ) ); ?>"><?php esc_html_e( 'Lire notre histoire', 'safrozen' ); ?></a></p>
+		<?php endif; ?>
 	</div>
 </section>

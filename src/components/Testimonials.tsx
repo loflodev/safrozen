@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { StarIcon } from './icons'
 import { useReveal } from './reveal'
+import { useSwipeDots } from './useSwipeDots'
 import './Testimonials.css'
 
 // TODO: mock reviews until real ones are collected.
@@ -35,6 +36,8 @@ const initials = (name: string) =>
 export default function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null)
   useReveal(sectionRef)
+  const listRef = useRef<HTMLUListElement>(null)
+  useSwipeDots(listRef)
 
   return (
     <section id="avis" className="section testimonials" ref={sectionRef} aria-labelledby="testimonials-title">
@@ -61,7 +64,7 @@ export default function Testimonials() {
         </p>
       </div>
 
-      <ul className="testimonials__list">
+      <ul className="testimonials__list swipe-row" ref={listRef} aria-label="Ils en parlent">
         {REVIEWS.map((review, i) => (
           <li key={review.name} className="review" style={{ '--i': i } as React.CSSProperties}>
             <figure className="review__card">

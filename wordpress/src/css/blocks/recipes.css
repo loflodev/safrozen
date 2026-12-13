@@ -271,3 +271,10 @@
     transform: none;
   }
 }
+
+/* Phones: the three cards are a swipe row (.swipe-row); a 3:2 tile keeps the section in one screen. */
+@media (max-width: 599px) {
+  .recipe__tile {
+    aspect-ratio: 3 / 2;
+  }
+}

@@ -8,6 +8,7 @@ import { formatPrice } from '../shop/format'
 import { ArrowRightIcon } from './icons'
 import { PRODUCTS } from './products'
 import { useReveal } from './reveal'
+import { useSwipeDots } from './useSwipeDots'
 import './Featured.css'
 
 // Copy for the two best sellers; prices and links come from the catalogue.
@@ -134,6 +135,8 @@ function FeaturedRow({ item, index }: { item: Item; index: number }) {
 export default function Featured() {
   const sectionRef = useRef<HTMLElement>(null)
   useReveal(sectionRef)
+  const listRef = useRef<HTMLUListElement>(null)
+  useSwipeDots(listRef)
 
   return (
     <section id="produits" className="section featured" ref={sectionRef} aria-labelledby="featured-title">
@@ -143,7 +146,7 @@ export default function Featured() {
         </h2>
       </div>
 
-      <ul className="featured__list">
+      <ul className="featured__list swipe-row" ref={listRef} aria-label="Nos meilleures ventes">
         {FEATURED.map((item, i) => (
           <FeaturedRow key={item.id} item={item} index={i} />
         ))}

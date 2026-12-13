@@ -68,6 +68,8 @@
   --art-floor: rgb(32 30 30 / 0.22);
   /* Benefits timer dial: its size (the counter scales with it). */
   --dial-size: clamp(16rem, 11rem + 14vw, 23rem);
+  /* Phones: where the navbar ends once it has shrunk on scroll (navbar.css). */
+  --nav-compact-bottom: 64px;
 
   /* Footer: the one dark section (ink ground). */
   --footer-ground: var(--ink);

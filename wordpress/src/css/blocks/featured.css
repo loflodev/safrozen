@@ -247,6 +247,43 @@
   }
 }
 
+/*
+ * Phones: the two products are a swipe row (.swipe-row, one card per screen). Each card keeps its
+ * picture, name, one short line, the price and the button; the spec strip is left to the product
+ * page, so the section fits one screen.
+ */
+@media (max-width: 599px) {
+  .featured__row {
+    align-content: start;
+    gap: var(--space-6);
+  }
+
+  .featured__copy {
+    gap: var(--space-3);
+  }
+
+  .featured__name {
+    max-width: none;
+    font-size: var(--text-heading);
+  }
+
+  .featured__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-base);
+  }
+
+  .featured__specs {
+    display: none;
+  }
+
+  .featured__buy {
+    margin-top: var(--space-2);
+  }
+}
+
 /* Fades only. */
 @media (prefers-reduced-motion: reduce) {
   .featured__panel {

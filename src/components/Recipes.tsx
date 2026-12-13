@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowRightIcon } from './icons'
 import RecipeCard from './RecipeCard'
 import { useReveal } from './reveal'
+import { useSwipeDots } from './useSwipeDots'
 import { RECIPES } from '../shop/recipes'
 import './Recipes.css'
 
@@ -11,6 +12,8 @@ const POSTS = RECIPES
 export default function Recipes() {
   const sectionRef = useRef<HTMLElement>(null)
   useReveal(sectionRef)
+  const listRef = useRef<HTMLOListElement>(null)
+  useSwipeDots(listRef)
 
   return (
     <section id="recettes" className="section recipes" ref={sectionRef} aria-labelledby="recipes-title">
@@ -27,7 +30,7 @@ export default function Recipes() {
         </Link>
       </div>
 
-      <ol className="recipes__list">
+      <ol className="recipes__list swipe-row" ref={listRef} aria-label="Nos dernières recettes">
         {POSTS.map((post, i) => (
           <li key={post.date} className="recipe" style={{ '--i': i } as React.CSSProperties}>
             <RecipeCard post={post} />

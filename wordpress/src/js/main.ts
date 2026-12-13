@@ -1,7 +1,9 @@
 import '../css/main.css'
 import { initCart } from './cart'
 import { initCrumbs } from './crumbs'
+import { initNavShrink } from './navShrink'
 import { initReveals } from './reveal'
+import { initSwipeDots } from './swipeDots'
 
 // Shared on every page: the navbar's mobile menu, the section entrances, the cart.
 
@@ -33,6 +35,8 @@ document.addEventListener('change', (e) => {
   select?.form?.requestSubmit()
 })
 
+if (nav) initNavShrink(nav)
+document.querySelectorAll<HTMLElement>('[data-swipe]').forEach(initSwipeDots)
 initReveals()
 initCrumbs()
 initCart()

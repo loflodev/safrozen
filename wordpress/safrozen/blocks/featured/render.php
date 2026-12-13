@@ -27,7 +27,7 @@ $products = array_filter(
 		<h2 class="section__title featured__title" id="featured-title"><?php echo esc_html( safrozen_field( 'title' ) ); ?></h2>
 	</div>
 
-	<ul class="featured__list">
+	<ul class="featured__list swipe-row" data-swipe aria-label="<?php echo esc_attr( safrozen_field( 'title' ) ); ?>">
 		<?php
 		foreach ( array_values( $products ) as $i => $product ) :
 			$id   = $product->get_id();
