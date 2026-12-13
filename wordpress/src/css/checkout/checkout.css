@@ -75,6 +75,35 @@
   }
 }
 
+/*
+ * Phones and tablets (under 900px): the buy bar holds the step's one action, so Retour steps down
+ * to a text link (the .link look: accent text, 2px underline) at the start of the row. A full-width
+ * outlined pill outweighed the bar's button. It keeps a 44px tap target. From 900px it stays the
+ * outlined pill beside Continuer / Payer.
+ */
+@media (max-width: 899px) {
+  .checkout__actions .checkout__back {
+    flex: none;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .checkout__actions .checkout__back:hover,
+  .checkout__actions .checkout__back:focus-visible {
+    background: none;
+  }
+}
+
 .checkout__edit {
   justify-self: center;
   display: inline-flex;

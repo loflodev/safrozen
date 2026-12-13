@@ -181,16 +181,19 @@ add_filter(
 			if ( 'Organization' === $type ) {
 				$data[ $key ] = array_merge( $entity, safrozen_schema_organization() );
 			} elseif ( 'Product' === $type ) {
+				// Showcase only (sold in a combo): no Product at all. Google needs an offer, a review or a
+				// rating on a Product, so one without an offer is reported invalid; the page sells nothing,
+				// and the combos carry the Product and its Offer.
+				if ( is_singular( 'product' ) && function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( get_queried_object_id() ) ) {
+					unset( $data[ $key ] );
+					continue;
+				}
 				$data[ $key ]['brand'] = array(
 					'@type' => 'Brand',
 					'name'  => 'Legim Express',
 				);
 				if ( isset( $entity['offers']['seller'] ) ) {
 					$data[ $key ]['offers']['seller'] = array( '@id' => home_url( '/#organization' ) );
-				}
-				// Showcase only (sold in a combo): no offer, so no price for search engines.
-				if ( is_singular( 'product' ) && function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( get_queried_object_id() ) ) {
-					unset( $data[ $key ]['offers'] );
 				}
 			} elseif ( str_ends_with( (string) ( $entity['@id'] ?? '' ), '#webpage' ) ) {
 				$webpage = $key;

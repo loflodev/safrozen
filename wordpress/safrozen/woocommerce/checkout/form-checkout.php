@@ -172,7 +172,7 @@ $steps     = array( __( 'Coordonnées', 'safrozen' ), __( 'Livraison', 'safrozen
 			</section>
 
 			<div class="checkout__actions" data-step-actions>
-				<button type="button" class="btn-ghost" data-back hidden><?php esc_html_e( 'Retour', 'safrozen' ); ?></button>
+				<button type="button" class="btn-ghost checkout__back" data-back hidden><?php esc_html_e( 'Retour', 'safrozen' ); ?></button>
 				<button type="button" class="btn-chip" data-next>
 					<?php esc_html_e( 'Continuer', 'safrozen' ); ?>
 					<?php echo safrozen_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>

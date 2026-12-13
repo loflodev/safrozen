@@ -492,7 +492,7 @@ export default function Checkout() {
             {/* Step 1's Continuer waits until every question is answered. */}
             <div className="checkout__actions" hidden={step === 0 && frontier !== -1}>
               {step > 0 && (
-                <button type="button" className="btn-ghost" onClick={() => goTo(step - 1)} disabled={paying}>
+                <button type="button" className="btn-ghost checkout__back" onClick={() => goTo(step - 1)} disabled={paying}>
                   Retour
                 </button>
               )}

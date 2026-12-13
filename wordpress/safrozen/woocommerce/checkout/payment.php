@@ -45,7 +45,7 @@ if ( ! wp_doing_ajax() ) {
 
 		<?php do_action( 'woocommerce_review_order_before_submit' ); ?>
 		<div class="checkout__actions">
-			<button type="button" class="btn-ghost" data-back><?php esc_html_e( 'Retour', 'safrozen' ); ?></button>
+			<button type="button" class="btn-ghost checkout__back" data-back><?php esc_html_e( 'Retour', 'safrozen' ); ?></button>
 			<?php
 			// checkout.js writes the label back from data-value, so the arrow is drawn in CSS.
 			echo apply_filters( 'woocommerce_order_button_html', '<button type="submit" class="btn-chip checkout__place" name="woocommerce_checkout_place_order" id="place_order" value="' . esc_attr( $order_button_text ) . '" data-value="' . esc_attr( $order_button_text ) . '" data-busy="' . esc_attr__( 'Paiement en cours…', 'safrozen' ) . '">' . esc_html( $order_button_text ) . '</button>' ); // phpcs:ignore WordPress.Security.EscapeOutput, WooCommerce.Commenting.CommentHooks

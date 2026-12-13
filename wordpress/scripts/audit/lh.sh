@@ -4,7 +4,7 @@
 cd "${0:A:h}"
 H=${AUDIT_URL:-https://safrozen.local}
 mkdir -p out/lh
-for p in / /boutique/ /produit/legim-au-lalo/ /panier/ /mon-compte/ /suivi/ /recettes/ /recettes/mijote-de-lalo-aux-crevettes/ /contact/ /points-de-vente/ /notre-histoire/ /faq/; do
+for p in / /boutique/ /produit/legim-express-au-lalo/ /produit/legim-express-trio-economique/ /panier/ /mon-compte/ /suivi/ /recettes/ /recettes/mijote-de-lalo-aux-crevettes/ /contact/ /points-de-vente/ /notre-histoire/ /faq/; do
   n=$(echo $p | tr '/' '_'); [ "$n" = "_" ] && n=_home
   for f in mobile desktop; do
     extra=""; [ $f = desktop ] && extra="--preset=desktop"
