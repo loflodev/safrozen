@@ -5,6 +5,7 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import '../css/locator.css'
+import { pinOffsets } from './spreadPins'
 import { distanceKm, formatKm, geocodePostcode, mapsUrl, normalizePostcode, postcodeError, type LatLng, type Store } from './stores'
 
 const NEAREST = 3 // stores framed on the map after a search
@@ -14,8 +15,9 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 
 // Chip-gradient pins (white glyph); the visitor is an ink dot.
 const PIN = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
-const pinIcon = (active: boolean) =>
-  L.divIcon({ className: '', html: `<span class="store-pin${active ? ' store-pin--active' : ''}">${PIN}</span>`, iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -22] })
+// `off` nudges a pin that would sit on another (spreadPins.ts); its popup follows it.
+const pinIcon = (active: boolean, [dx, dy]: [number, number] = [0, 0]) =>
+  L.divIcon({ className: '', html: `<span class="store-pin${active ? ' store-pin--active' : ''}">${PIN}</span>`, iconSize: [40, 40], iconAnchor: [20 - dx, 20 - dy], popupAnchor: [dx, dy - 22] })
 const youIcon = L.divIcon({ className: '', html: '<span class="store-you"></span>', iconSize: [22, 22], iconAnchor: [11, 11] })
 
 // Popup: name, address and the Google Maps link, built as DOM (no HTML strings).
@@ -88,6 +90,16 @@ if (data && root) {
     ]),
   )
   let you: L.Marker | null = null
+  let selected: string | null = null
+  let offsets = new Map<string, [number, number]>()
+  const drawPins = () => markers.forEach((m, key) => m.setIcon(pinIcon(key === selected, offsets.get(key))))
+  // Pins on the same spot are spread at each zoom; the selected one keeps its place.
+  const spread = () => {
+    const order = [...stores].sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
+    offsets = pinOffsets(map, order.map((st) => [st.id, L.latLng(st.lat, st.lng)]))
+    drawPins()
+  }
+  map.on('zoomend viewreset resize', spread)
 
   const sorted = () =>
     origin ? stores.map((s) => ({ s, km: distanceKm(origin!, s) })).sort((a, b) => a.km - b.km) : stores.map((s) => ({ s, km: null as number | null }))
@@ -104,12 +116,14 @@ if (data && root) {
     }
     // No animation: the selected store's pan follows at once and would cut a zoom short.
     if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: origin ? 14 : 12, animate: false })
+    spread()
   }
 
   // The selected store: its pin turns ink, its card gets the ink ring, and the
   // map pans to it and opens its popup.
   function select(id: string | null, pan = true) {
-    markers.forEach((m, key) => m.setIcon(pinIcon(key === id)))
+    selected = id
+    drawPins()
     items.forEach((li, key) => {
       const card = li.querySelector('.store-card')!
       card.classList.toggle('store-card--selected', key === id)
