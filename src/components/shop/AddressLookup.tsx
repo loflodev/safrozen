@@ -10,6 +10,8 @@ type FieldProps = ReturnType<Parameters<typeof AddressFields>[0]['field']>
 
 const EXAMPLES = ['4520, boulevard Saint-Laurent', 'H2T 1R2', '1250, rue Fleury Est, Montréal']
 const ROTATE_MS = 3000
+// As WordPress's addressLookup.ts: one search once typing pauses (the mock answers at once).
+const DEBOUNCE_MS = 350
 
 // One checkout address (§17), as WordPress's addressLookup.ts: a search with
 // suggestions, then a card with "Modifier", then the fields to edit. The mode
@@ -43,6 +45,8 @@ export default function AddressLookup({
   const [active, setActive] = useState(-1)
   const [placeholder, setPlaceholder] = useState(0)
   const [swapping, setSwapping] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const debounce = useRef(0)
   const saved = useRef<Values>({})
   const focusNext = useRef<'card' | 'edit' | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -79,6 +83,8 @@ export default function AddressLookup({
   }, [mode, search.value, search.id])
 
   const pick = (a: FoundAddress) => {
+    window.clearTimeout(debounce.current)
+    setLoading(false)
     setOpen(false)
     clearError(search.id)
     set({
@@ -153,7 +159,7 @@ export default function AddressLookup({
   }
 
   return (
-    <div className="field address-search" ref={root}>
+    <div className="field address-search" ref={root} data-loading={loading || undefined}>
       <label className="field__label" htmlFor={search.id}>
         Adresse
       </label>
@@ -179,10 +185,22 @@ export default function AddressLookup({
           value={search.value}
           onChange={(e) => {
             search.onChange(e)
-            const found = e.target.value.trim().length >= 3 ? searchAddresses(e.target.value) : []
-            setHits(found)
-            setOpen(found.length > 0)
-            setActive(-1)
+            window.clearTimeout(debounce.current)
+            const q = e.target.value
+            if (q.trim().length < 3) {
+              setLoading(false)
+              setHits([])
+              setOpen(false)
+              return
+            }
+            setLoading(true)
+            debounce.current = window.setTimeout(() => {
+              const found = searchAddresses(q)
+              setLoading(false)
+              setHits(found)
+              setOpen(found.length > 0)
+              setActive(-1)
+            }, DEBOUNCE_MS)
           }}
           onBlur={() => {
             search.onBlur()
@@ -204,6 +222,7 @@ export default function AddressLookup({
             }
           }}
         />
+        <span className="btn-spinner address-search__spinner" aria-hidden="true" />
         <ul id={`${id}-list`} className="address-search__list" role="listbox" aria-label="Adresses suggérées" hidden={!open}>
           {hits.map((h, i) => (
             <li

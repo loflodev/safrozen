@@ -18,6 +18,27 @@
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
+/* Room on the right for the searching ring, so the text never runs under it. */
+.address-search__input {
+  padding-right: calc(var(--space-6) + 18px + var(--space-3));
+}
+
+/* While a search is pending (the typing pause, then the request): the busy buttons' ring (§16),
+   in the accent colour, inside the field's right end. */
+.address-search__spinner {
+  position: absolute;
+  top: calc(var(--control-h) / 2 - 9px);
+  right: var(--space-6);
+  color: var(--color-accent-text);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.address-search[data-loading] .address-search__spinner {
+  opacity: 1;
+}
+
 .address-search__input.is-swapping::placeholder {
   opacity: 0;
 }
@@ -29,7 +50,9 @@
   display: grid;
   margin: 0;
   padding: var(--space-2);
-  border: 1.5px solid var(--color-line);
+  /* The focus ring's orange (the field above it is focused while the list is open), so the two
+     read as one open control (#C64914: 4.81:1 on white, UI ≥ 3:1). */
+  border: 1.5px solid var(--color-focus);
   border-radius: var(--radius-md);
   background: var(--panel-ground);
   list-style: none;

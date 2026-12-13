@@ -21,7 +21,9 @@ type Address = Record<'address_1' | 'address_2' | 'city' | 'state' | 'postcode' 
 const API = '/wp-json/legim/v1/places'
 const EXAMPLES = ['4520, boulevard Saint-Laurent', 'H2T 1R2', '1250, rue Fleury Est, Montréal']
 const ROTATE_MS = 3000
-const DEBOUNCE_MS = 250
+// A search goes out once typing pauses this long (a fast typist's keys come ~100–200ms apart),
+// so a whole word costs one request, not one per letter.
+const DEBOUNCE_MS = 350
 const FIELDS = ['first_name', 'last_name', 'phone', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country'] as const
 
 let uid = 0
@@ -102,6 +104,9 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
   const list = el('ul', { id: `${id}-list`, className: 'address-search__list', hidden: true })
   list.setAttribute('role', 'listbox')
   list.setAttribute('aria-label', 'Adresses suggérées')
+  // Shown while a search is pending (the pause, then the request): typing feels answered.
+  const spinner = el('span', { className: 'btn-spinner address-search__spinner' })
+  spinner.setAttribute('aria-hidden', 'true')
   const status = el('p', { className: 'visually-hidden' })
   status.setAttribute('aria-live', 'polite')
   const manual = el('button', { type: 'button', className: 'link address-search__manual', textContent: 'Saisir l’adresse à la main' })
@@ -109,7 +114,7 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
     'div',
     { className: 'field address-search' },
     el('label', { className: 'field__label', htmlFor: input.id, textContent: 'Adresse' }),
-    el('div', { className: 'address-search__box' }, input, list),
+    el('div', { className: 'address-search__box' }, input, spinner, list),
     el('p', { id: `${id}-help`, className: 'field__help', textContent: 'Commencez par le numéro et la rue, ou par le code postal.' }),
     manual,
     status,
@@ -175,6 +180,12 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
   let asked = 0
   let hits: Hit[] = []
   let active = -1
+  // Each query's answer is kept, so backspacing to an earlier query, or typing it again, asks
+  // nothing; a newer keystroke cancels the request still in flight.
+  const answers = new Map<string, Hit[]>()
+  let lastQuery = ''
+  let inflight: AbortController | null = null
+  const loading = (on: boolean) => search.toggleAttribute('data-loading', on)
 
   const close = () => {
     list.hidden = true
@@ -216,21 +227,41 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
     editNote.hidden = false
   }
 
+  const answer = (q: string, found: Hit[]) => {
+    hits = found
+    lastQuery = q
+    loading(false)
+    if (document.activeElement === input) render()
+  }
+
   const suggest = async (q: string) => {
+    const known = answers.get(q.toLowerCase())
+    if (known) return answer(q, known)
     const ask = ++asked
+    inflight?.abort()
+    inflight = new AbortController()
     try {
       session ||= sessionToken()
-      const res = await fetch(`${API}/suggest?${new URLSearchParams({ q, session })}`)
+      const res = await fetch(`${API}/suggest?${new URLSearchParams({ q, session })}`, { signal: inflight.signal })
       if (ask !== asked) return // a later keystroke already asked again
-      if (!res.ok) return unavailable()
-      hits = (await res.json()) as Hit[]
-      if (document.activeElement === input) render()
-    } catch {
-      if (ask === asked) unavailable()
+      if (!res.ok) {
+        loading(false)
+        return unavailable()
+      }
+      const found = (await res.json()) as Hit[]
+      answers.set(q.toLowerCase(), found)
+      if (ask === asked) answer(q, found)
+    } catch (e) {
+      if (ask !== asked || (e as Error).name === 'AbortError') return
+      loading(false)
+      unavailable()
     }
   }
 
   const pick = async (hit: Hit) => {
+    window.clearTimeout(timer)
+    inflight?.abort()
+    loading(false)
     close()
     input.value = hit.main
     try {
@@ -253,12 +284,18 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
 
   input.addEventListener('input', () => {
     window.clearTimeout(timer)
-    const q = input.value.trim()
+    const q = input.value.trim().replace(/\s+/g, ' ')
     if (q.length < 3) {
+      ++asked // an answer still on its way no longer applies
+      inflight?.abort()
+      loading(false)
       hits = []
+      lastQuery = ''
       close()
       return
     }
+    if (q === lastQuery) return // only spaces changed: the list already answers it
+    loading(true)
     timer = window.setTimeout(() => suggest(q), DEBOUNCE_MS)
   })
 
