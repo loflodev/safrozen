@@ -249,6 +249,12 @@
   transform: scale(1.15);
 }
 
+/* A crowd of stores at this zoom (spreadPins.ts): the same chip with their number. */
+.store-pin--group {
+  font: 800 var(--text-base) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
 .leaflet-marker-icon:focus-visible {
   outline: none;
 }

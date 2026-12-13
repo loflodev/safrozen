@@ -5,7 +5,7 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import '../css/locator.css'
-import { pinOffsets } from './spreadPins'
+import { layoutPins, STREET_ZOOM } from './spreadPins'
 import { distanceKm, formatKm, geocodePostcode, mapsUrl, normalizePostcode, postcodeError, type LatLng, type Store } from './stores'
 
 const NEAREST = 3 // stores framed on the map after a search
@@ -18,6 +18,9 @@ const PIN = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 // `off` nudges a pin that would sit on another (spreadPins.ts); its popup follows it.
 const pinIcon = (active: boolean, [dx, dy]: [number, number] = [0, 0]) =>
   L.divIcon({ className: '', html: `<span class="store-pin${active ? ' store-pin--active' : ''}">${PIN}</span>`, iconSize: [40, 40], iconAnchor: [20 - dx, 20 - dy], popupAnchor: [dx, dy - 22] })
+// A crowd of stores that would cover each other at this zoom: one pin with their number (spreadPins.ts).
+const groupIcon = (count: number, active: boolean) =>
+  L.divIcon({ className: '', html: `<span class="store-pin store-pin--group${active ? ' store-pin--active' : ''}">${count}</span>`, iconSize: [40, 40], iconAnchor: [20, 20] })
 const youIcon = L.divIcon({ className: '', html: '<span class="store-you"></span>', iconSize: [22, 22], iconAnchor: [11, 11] })
 
 // Popup: name, address and the Google Maps link, built as DOM (no HTML strings).
@@ -91,12 +94,28 @@ if (data && root) {
   )
   let you: L.Marker | null = null
   let selected: string | null = null
-  let offsets = new Map<string, [number, number]>()
-  const drawPins = () => markers.forEach((m, key) => m.setIcon(pinIcon(key === selected, offsets.get(key))))
-  // Pins on the same spot are spread at each zoom; the selected one keeps its place.
+  // Pins that would cover each other: grouped under one counted pin, or nudged apart at street level. Laid out again
+  // at each zoom; the selected store comes first, so it keeps its own spot.
+  let layout: ReturnType<typeof layoutPins> = { groups: [], offsets: new Map() }
+  const crowds = L.layerGroup().addTo(map)
+  const drawPins = () => {
+    crowds.clearLayers()
+    markers.forEach((m, key) => {
+      if (!layout.offsets.has(key)) return m.remove()
+      m.setIcon(pinIcon(key === selected, layout.offsets.get(key)))
+      if (!map.hasLayer(m)) m.addTo(map)
+    })
+    for (const ids of layout.groups) {
+      const crowd = stores.filter((st) => ids.includes(st.id))
+      const bounds = L.latLngBounds(crowd.map((st) => [st.lat, st.lng] as L.LatLngTuple))
+      L.marker(bounds.getCenter(), { icon: groupIcon(ids.length, ids.includes(selected ?? '')), title: `${ids.length} magasins : agrandir la carte`, alt: `${ids.length} magasins`, keyboard: true })
+        .on('click', () => map.fitBounds(bounds, { padding: [48, 48], maxZoom: STREET_ZOOM }))
+        .addTo(crowds)
+    }
+  }
   const spread = () => {
     const order = [...stores].sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
-    offsets = pinOffsets(map, order.map((st) => [st.id, L.latLng(st.lat, st.lng)]))
+    layout = layoutPins(map, order.map((st) => [st.id, L.latLng(st.lat, st.lng)]))
     drawPins()
   }
   map.on('zoomend viewreset resize', spread)
@@ -133,6 +152,12 @@ if (data && root) {
     const m = id ? markers.get(id) : null
     if (!id) map.closePopup()
     if (m && pan) {
+      // A store inside a counted pin: zoom in to street level first, where it has its own pin.
+      if (!layout.offsets.has(id!)) {
+        map.once('zoomend', () => m.openPopup())
+        map.setView(m.getLatLng(), STREET_ZOOM, { animate: false })
+        return
+      }
       map.panTo(m.getLatLng())
       m.openPopup()
     }
