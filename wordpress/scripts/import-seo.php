@@ -70,8 +70,9 @@ lx_rank_math(
 		'search_title'                   => 'Recherche : %search_query% %page% %sep% %sitename%',
 		// Author archives would list the admin's login name.
 		'disable_author_archives'        => 'on',
-		// Product names already start with "Legim Express".
-		'pt_product_title'               => '%title%',
+		// Product names already start with "Legim Express"; the descriptor adds what people search for
+		// ("Legim Express au Lalo – Légumes mijotés à l'haïtienne", ~52 chars; the packs run ~63).
+		'pt_product_title'               => '%title% %sep% Légumes mijotés à l’haïtienne',
 		'pt_product_description'         => '%excerpt%',
 		'pt_product_default_rich_snippet' => 'product',
 		// Recipes get the theme's Recipe schema; pages are plain WebPages.
@@ -135,11 +136,58 @@ $descriptions = array(
 foreach ( $descriptions as $type => $items ) {
 	foreach ( $items as $slug => $text ) {
 		$post = get_page_by_path( $slug, OBJECT, $type );
+		// The products' slugs carry the brand on some sites ("legim-express-au-lalo") and the 6-pack is
+		// "legim-express-la-boite-essentielle" outside staging.
+		if ( ! $post && 'product' === $type ) {
+			$other = array( 'pack-decouverte' => 'legim-express-la-boite-essentielle' )[ $slug ] ?? str_replace( 'legim-', 'legim-express-', $slug );
+			$post  = get_page_by_path( $other, OBJECT, $type );
+		}
 		if ( ! $post ) {
 			WP_CLI::warning( "$type $slug not found" );
 			continue;
 		}
 		update_post_meta( $post->ID, 'rank_math_description', $text );
+	}
+}
+
+// Each product's share image (Open Graph and Twitter): a 1200×630 JPEG of the product on its own field, made by
+// wordpress/scripts/og-images.mjs. Without one, a product shared its 2:1 WebP canvas, which LinkedIn and some
+// message apps don't preview. Products by their slugs on each site (they differ between Local and staging).
+$product_shares = array(
+	'og-lalo.jpg'              => array( array( 'legim-express-au-lalo', 'legim-au-lalo' ), 'Legim Express au Lalo, la boîte sur son fond vert.' ),
+	'og-aubergine.jpg'         => array( array( 'legim-express-a-l-aubergine', 'legim-a-l-aubergine' ), 'Legim Express à l’Aubergine, la boîte sur son fond lilas.' ),
+	'og-chayotte.jpg'          => array( array( 'legim-express-a-la-chayotte', 'legim-a-la-chayotte' ), 'Legim Express à la Chayotte, la boîte sur son fond doré.' ),
+	'og-trio.jpg'              => array( array( 'legim-express-trio-economique' ), 'Le Trio Économique : trois boîtes Legim Express.' ),
+	'og-boite-essentielle.jpg' => array( array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ), 'La Boîte Essentielle : six boîtes Legim Express.' ),
+);
+foreach ( $product_shares as $file => [ $slugs, $alt ] ) {
+	$post = null;
+	foreach ( $slugs as $slug ) {
+		$post = $post ?: get_page_by_path( $slug, OBJECT, 'product' );
+	}
+	if ( ! $post ) {
+		WP_CLI::warning( 'product ' . implode( ' / ', $slugs ) . ' not found' );
+		continue;
+	}
+	$image = lx_image( "$images/$file", $alt );
+	update_post_meta( $post->ID, 'rank_math_facebook_image', wp_get_attachment_url( $image ) );
+	update_post_meta( $post->ID, 'rank_math_facebook_image_id', $image );
+	update_post_meta( $post->ID, 'rank_math_twitter_use_facebook', 'on' );
+}
+
+// The packs' names ("Legim Express - La Boîte Essentielle (Pack 6)") are too long for the product title template
+// (77 chars; Google cuts near 60) and would read with two dashes: they get their own title.
+$pack_titles = array(
+	'Trio Économique Legim Express %sep% 3 boîtes au choix'      => array( 'legim-express-trio-economique' ),
+	'La Boîte Essentielle Legim Express %sep% 6 boîtes au choix' => array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ),
+);
+foreach ( $pack_titles as $title => $slugs ) {
+	$post = null;
+	foreach ( $slugs as $slug ) {
+		$post = $post ?: get_page_by_path( $slug, OBJECT, 'product' );
+	}
+	if ( $post ) {
+		update_post_meta( $post->ID, 'rank_math_title', $title );
 	}
 }
 

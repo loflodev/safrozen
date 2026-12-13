@@ -162,6 +162,26 @@ function safrozen_schema_stores( string $id ): array {
 	);
 }
 
+/* --- Sharing tags ------------------------------------------------------------------------------ */
+
+/** True on the page of a showcase product (sold only in a combo, safrozen-core/showcase.php). */
+function safrozen_showcase_page(): bool {
+	return is_singular( 'product' ) && function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( get_queried_object_id() );
+}
+
+// A showcase product has no price of its own: no product:price tags in its Open Graph, and no "Price" /
+// "Availability" labels in the twitter:label/data pairs Rank Math adds for Slack.
+add_filter( 'rank_math/woocommerce/og_price', fn( $show ) => $show && ! safrozen_showcase_page() );
+add_filter(
+	'rank_math/opengraph/slack_enhanced_data',
+	function ( $data ) {
+		if ( safrozen_showcase_page() ) {
+			unset( $data[ __( 'Price', 'seo-by-rank-math' ) ], $data[ __( 'Availability', 'seo-by-rank-math' ) ] );
+		}
+		return $data;
+	}
+);
+
 /* --- JSON-LD ----------------------------------------------------------------------------------- */
 
 /**
@@ -184,7 +204,7 @@ add_filter(
 				// Showcase only (sold in a combo): no Product at all. Google needs an offer, a review or a
 				// rating on a Product, so one without an offer is reported invalid; the page sells nothing,
 				// and the combos carry the Product and its Offer.
-				if ( is_singular( 'product' ) && function_exists( 'safrozen_is_showcase' ) && safrozen_is_showcase( get_queried_object_id() ) ) {
+				if ( safrozen_showcase_page() ) {
 					unset( $data[ $key ] );
 					continue;
 				}
