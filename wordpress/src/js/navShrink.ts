@@ -19,8 +19,9 @@ export function initNavShrink(nav: HTMLElement) {
   const update = () => {
     frame = 0
     const y = window.scrollY
-    // Full size with the menu open or focus inside the navbar.
-    if (!phone.matches || y < TOP || nav.dataset.open === 'true' || nav.contains(document.activeElement)) {
+    // Full size with the menu open or keyboard focus inside the navbar. A tap leaves focus on the
+    // menu button too, so only :focus-visible (keyboard) counts.
+    if (!phone.matches || y < TOP || nav.dataset.open === 'true' || nav.querySelector(':focus-visible')) {
       set(false)
       last = y
     } else if (y > last) {
@@ -34,7 +35,7 @@ export function initNavShrink(nav: HTMLElement) {
 
   window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true, ...on })
   phone.addEventListener('change', update, on)
-  nav.addEventListener('focusin', () => set(false), on)
+  nav.addEventListener('focusin', (e) => (e.target as Element).matches(':focus-visible') && set(false), on)
   const watch = new MutationObserver(update)
   watch.observe(nav, { attributes: true, attributeFilter: ['data-open'] })
   update()

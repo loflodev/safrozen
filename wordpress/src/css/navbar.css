@@ -223,19 +223,50 @@
     opacity: 0;
     visibility: hidden;
     /* It grows out of the menu button (the last chip, top right) and goes back into it. */
-    transform: translateY(-8px) scale(0.96);
+    transform: translateY(-12px) scale(0.9);
     transform-origin: calc(100% - var(--chip-h) / 2) 0;
+    /* Closing: the groups fade first (--dur-fast), then the panel goes back into the button,
+       softly too but quicker than it opened (--dur-base, ease in and out, 80ms after them). */
     transition:
-      opacity var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out),
-      visibility 0s linear var(--dur-fast);
+      opacity var(--dur-base) var(--ease-soft) 80ms,
+      transform var(--dur-base) var(--ease-soft) 80ms,
+      visibility 0s linear calc(var(--dur-base) + 80ms);
   }
 
+  /* Opening is slow and soft (--dur-soft, an ease in and out): the panel is seen growing out of
+     the button, then its groups rise in one after another. */
   .nav[data-open='true'] .nav__menu {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition-delay: 0s;
+    transition:
+      opacity var(--dur-soft) var(--ease-soft),
+      transform var(--dur-soft) var(--ease-soft),
+      visibility 0s;
+  }
+
+  .nav__group {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .nav[data-open='true'] .nav__group {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--dur-soft);
+    transition-timing-function: var(--ease-soft);
+    transition-delay: calc(150ms + var(--g, 0) * 80ms);
+  }
+
+  .nav__group:nth-child(2) {
+    --g: 1;
+  }
+
+  .nav__group:nth-child(3) {
+    --g: 2;
   }
 
   /* Taller than a short phone once open, so the panel scrolls on its own. */
@@ -350,6 +381,12 @@
     transition: none;
   }
 
+  .nav__group,
+  .nav[data-open='true'] .nav__group {
+    transform: none;
+    transition-delay: 0s;
+  }
+
   /* A short crossfade instead of the drop. */
   .nav__menu {
     transform: none;
@@ -366,10 +403,11 @@
  * The compact navbar ends 64px from the top (--nav-compact-bottom).
  */
 @media (max-width: 599px) {
+  /* A soft ease in and out over --dur-soft both ways, so the size change glides rather than snaps. */
   .nav,
   .nav__logo,
   .nav__end {
-    transition: translate var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+    transition: translate var(--dur-soft) var(--ease-soft), scale var(--dur-soft) var(--ease-soft);
   }
 
   .nav__logo {
@@ -386,12 +424,6 @@
 
   .nav[data-compact] .nav__end {
     translate: 0 -16px;
-  }
-
-  .nav[data-compact],
-  .nav[data-compact] .nav__logo,
-  .nav[data-compact] .nav__end {
-    transition-duration: var(--dur-base);
   }
 }
 
