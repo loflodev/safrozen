@@ -34,7 +34,14 @@ $archive = safrozen_recipes_url();
 	<ol class="recipes__list swipe-row" data-swipe aria-label="<?php echo esc_attr( safrozen_field( 'title' ) ); ?>">
 		<?php foreach ( $posts as $i => $recipe ) : ?>
 			<li class="recipe" style="--i: <?php echo (int) $i; ?>">
-				<?php get_template_part( 'template-parts/recipe-card', null, array( 'post' => $recipe ) ); ?>
+				<?php
+				// Measured: the lead's dish reaches 648px from 1270px; the rows' are 163px from 900px; below, one card per
+				// row (80vw) or the phone swipe row (60vw).
+				$sizes = 0 === $i
+					? '(min-width: 1270px) 648px, (min-width: 900px) calc(36vw + 190px), (min-width: 600px) 80vw, 60vw'
+					: '(min-width: 900px) 163px, (min-width: 600px) 80vw, 60vw';
+				get_template_part( 'template-parts/recipe-card', null, array( 'post' => $recipe, 'sizes' => $sizes ) );
+				?>
 			</li>
 		<?php endforeach; ?>
 	</ol>

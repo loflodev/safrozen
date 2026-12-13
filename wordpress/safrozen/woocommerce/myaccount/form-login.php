@@ -188,7 +188,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 				<div class="auth-art__media">
 					<?php
 					if ( $image ) {
-						echo wp_get_attachment_image( $image, 'full', false, array( 'class' => 'auth-art__photo', 'alt' => '', 'loading' => 'login' === $key ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(min-width: 900px) 50vw, 100vw' ) );
+						echo wp_get_attachment_image( $image, 'full', false, array( 'class' => 'auth-art__photo', 'alt' => '', 'loading' => 'login' === $key ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(min-width: 1350px) 616px, (min-width: 900px) calc(25vw + 280px), 90vw' /* measured: the card's art column */ ) );
 					}
 					?>
 					<?php if ( $a['badge'] ) : ?>

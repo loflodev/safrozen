@@ -55,7 +55,7 @@ while ( have_posts() ) :
 	<div class="recipe-page__hero">
 		<?php if ( has_post_thumbnail() ) : ?>
 			<div class="recipe-page__tile">
-				<?php the_post_thumbnail( 'large', array( 'sizes' => '(min-width: 1280px) 1200px, 100vw', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); ?>
+				<?php the_post_thumbnail( 'large', array( 'sizes' => '(min-width: 1385px) 720px, 52vw', /* the square dish is contained in a 16:9 frame: as wide as the frame is tall */ 'fetchpriority' => 'high', 'decoding' => 'async' ) ); ?>
 			</div>
 		<?php endif; ?>
 		<dl class="recipe-page__facts">

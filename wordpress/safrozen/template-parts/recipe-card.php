@@ -4,7 +4,7 @@
  * recipes"): picture tile, title (its link covers the card), excerpt, then
  * date · reading time.
  *
- * @var array $args { post: WP_Post, heading: int }
+ * @var array $args { post: WP_Post, heading: int, sizes: string }
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,6 +12,10 @@ defined( 'ABSPATH' ) || exit;
 $recipe  = $args['post'];
 $heading = 'h' . ( (int) ( $args['heading'] ?? 3 ) );
 $read    = safrozen_reading_time( $recipe );
+// The dish is contained in the tile, so it shows as wide as the tile is tall. Measured in the grid (the archive and
+// a recipe's "other recipes"): 61vw on phones, 34vw to 1099px, then 22.5vw up to its 304px cap. The landing passes
+// its own (lead and rows).
+$sizes = $args['sizes'] ?? '(min-width: 1360px) 304px, (min-width: 1100px) 22.5vw, (min-width: 600px) 34vw, 61vw';
 ?>
 <article class="recipe__card">
 	<div class="recipe__tile">
@@ -21,7 +25,7 @@ $read    = safrozen_reading_time( $recipe );
 			'large',
 			array(
 				'class'    => 'recipe__img',
-				'sizes'    => '(min-width: 900px) 30vw, 90vw',
+				'sizes'    => $sizes,
 				'loading'  => 'lazy',
 				'decoding' => 'async',
 			)
