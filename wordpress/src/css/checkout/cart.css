@@ -184,3 +184,14 @@
 .cart > .woocommerce-notices-wrapper > .notice {
   margin: 0 0 var(--space-6);
 }
+
+/* No press travel; the colour feedback stays. */
+@media (prefers-reduced-motion: reduce) {
+  .cart__remove {
+    transition: none;
+  }
+
+  .cart__remove:active {
+    transform: none;
+  }
+}

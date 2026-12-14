@@ -156,3 +156,13 @@
   }
 }
 
+/* No press travel; the colour feedback stays. */
+@media (prefers-reduced-motion: reduce) {
+  .cart__remove {
+    transition: none;
+  }
+
+  .cart__remove:active {
+    transform: none;
+  }
+}

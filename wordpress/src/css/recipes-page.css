@@ -241,3 +241,14 @@
 .recipes-pages .page-numbers.dots {
   background: none;
 }
+
+/* No press travel; the colour feedback stays. */
+@media (prefers-reduced-motion: reduce) {
+  .recipes-pages a.page-numbers {
+    transition: none;
+  }
+
+  .recipes-pages a.page-numbers:active {
+    transform: none;
+  }
+}
