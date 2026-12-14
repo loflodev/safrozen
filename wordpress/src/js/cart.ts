@@ -1,6 +1,7 @@
 import { setBusy } from './busy'
 import { CONFIG } from './config'
 import { ICONS } from './icons'
+import { atLimit, nudge } from './stepper'
 import { swipeClose } from './swipeClose'
 
 /*
@@ -141,10 +142,10 @@ function line(item: Item) {
       <span class="minicart__price">${formatPrice(item.totals.line_subtotal, item.totals.currency_minor_unit)}</span>
       <div class="minicart__controls">
         <div class="stepper">
-          <button type="button" class="stepper__btn" data-step="-1" ${item.quantity <= min ? 'disabled' : ''} aria-label="Retirer un, ${name}">${ICONS.minus}</button>
+          <button type="button" class="stepper__btn" data-step="-1" ${item.quantity <= min ? 'aria-disabled="true"' : ''} aria-label="Retirer un, ${name}">${ICONS.minus}</button>
           <label class="visually-hidden" for="${qid}">Quantité, ${name}</label>
           <input id="${qid}" class="stepper__input" type="number" inputmode="numeric" min="${min}" max="${max}" value="${item.quantity}">
-          <button type="button" class="stepper__btn" data-step="1" ${item.quantity >= max ? 'disabled' : ''} aria-label="Ajouter un, ${name}">${ICONS.plus}</button>
+          <button type="button" class="stepper__btn" data-step="1" ${item.quantity >= max ? 'aria-disabled="true"' : ''} aria-label="Ajouter un, ${name}">${ICONS.plus}</button>
         </div>
         <button type="button" class="minicart__remove" data-remove aria-label="Retirer ${name}">${ICONS.trash}</button>
       </div>
@@ -152,8 +153,19 @@ function line(item: Item) {
   </li>`
 }
 
+// The control that had the focus in a line, so a redraw can give it back (a tap on "+" redraws the drawer).
+function focusedControl() {
+  const el = document.activeElement as HTMLElement | null
+  const key = el?.closest<HTMLElement>('.minicart__line')?.dataset.key
+  if (!el || !key) return null
+  const step = el.dataset.step
+  const which = step ? `[data-step="${step}"]` : el.matches('[data-remove]') ? '[data-remove]' : '.stepper__input'
+  return { key, which }
+}
+
 function paintDrawer() {
   if (!inner || !cart) return
+  const had = focusedControl()
   const count = cart.items_count
   const head = `<header class="minicart__head">
     <h2 class="panel__title" id="minicart-title">Votre panier <span class="minicart__count">(${plural(count, 'article')})</span></h2>
@@ -173,6 +185,11 @@ function paintDrawer() {
         <p>Votre panier est vide pour l'instant.</p>
         <a class="btn-chip" href="${esc(CONFIG.shopUrl)}">Voir la boutique ${ICONS.arrowRight}</a>
       </div>`
+  if (had) {
+    // The same control on the same line; a removed line hands the focus to the close button.
+    const row = [...inner.querySelectorAll<HTMLElement>('.minicart__line')].find((r) => r.dataset.key === had.key)
+    ;(row?.querySelector<HTMLElement>(had.which) ?? inner.querySelector<HTMLElement>('[data-cart-close]'))?.focus()
+  }
 }
 
 // Pages that show the cart themselves (product, cart, checkout) follow it
@@ -308,7 +325,8 @@ export function initCart() {
     const key = row.dataset.key!
     if (target.closest('[data-remove]')) write('cart/remove-item', { key })
     const stepBtn = target.closest<HTMLButtonElement>('[data-step]')
-    if (stepBtn) {
+    if (stepBtn && atLimit(stepBtn)) nudge(stepBtn)
+    else if (stepBtn) {
       const input = row.querySelector<HTMLInputElement>('.stepper__input')!
       const n = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value) + Number(stepBtn.dataset.step)))
       input.value = String(n)

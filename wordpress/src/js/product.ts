@@ -2,7 +2,7 @@ import '../css/product.css'
 import { setBusy } from './busy'
 import { initBuyBar } from './buyBar'
 import type { CartEvent } from './cart'
-import { initStepper } from './stepper'
+import { initStepper, setLimit } from './stepper'
 
 // Product page (Product.tsx): the quantity stepper, the phones' buy bar (always
 // there; it's the add button, and on phones adding opens the cart, js/cart.ts)
@@ -75,8 +75,8 @@ if (comboForm) {
       const input = row.querySelector<HTMLInputElement>('.stepper__input')!
       const [minus, plus] = [...row.querySelectorAll<HTMLButtonElement>('[data-step]')]
       const n = value(row)
-      if (minus) minus.disabled = n <= 0
-      if (plus) plus.disabled = n >= Number(input.max) || total >= size
+      setLimit(minus, n <= 0)
+      setLimit(plus, n >= Number(input.max) || total >= size)
     })
     const missing = size - total
     const ready = missing === 0 && kinds >= minKinds

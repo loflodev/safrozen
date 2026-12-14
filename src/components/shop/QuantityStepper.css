@@ -23,20 +23,36 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
-.stepper__btn:hover:not(:disabled),
+.stepper__btn:hover:not(:disabled, [aria-disabled='true']),
 .stepper__btn:focus-visible {
   background: var(--color-hover);
 }
 
-.stepper__btn:active:not(:disabled) {
+.stepper__btn:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.92);
   transition-duration: var(--dur-press);
 }
 
-.stepper__btn:disabled {
+/* At its limit a button keeps its focus (aria-disabled) and a press nudges it towards the limit. */
+.stepper__btn:disabled,
+.stepper__btn[aria-disabled='true'] {
   color: var(--color-text-muted);
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+.stepper__btn[data-nudge] {
+  animation: stepper-nudge var(--dur-base) var(--ease-out);
+}
+
+.stepper__btn[data-step='-1'] {
+  --nudge: -3px;
+}
+
+@keyframes stepper-nudge {
+  40% {
+    translate: var(--nudge, 3px) 0;
+  }
 }
 
 .stepper__input {
@@ -59,5 +75,9 @@
 @media (prefers-reduced-motion: reduce) {
   .stepper__btn {
     transition: none;
+  }
+
+  .stepper__btn[data-nudge] {
+    animation: none;
   }
 }
