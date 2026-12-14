@@ -14,6 +14,10 @@ import { recapCard } from './recap'
 type Lookup = { readonly mode: string; edit(): void }
 type Card = ReturnType<typeof recapCard>
 
+// A block folding into its card, or opening again, morphs in place (checkout/address.css); without view
+// transitions it switches in one frame.
+const morph = (change: () => void) => (document.startViewTransition ? void document.startViewTransition(change) : change())
+
 export function initCheckoutFlow(
   root: HTMLElement,
   {
@@ -59,8 +63,10 @@ export function initCheckoutFlow(
       what: contact ? 'le courriel et le téléphone' : 'le nom',
       onEdit: () => {
         confirmed.delete(b)
-        update()
-        controls(b)[0]?.focus()
+        morph(() => {
+          update()
+          controls(b)[0]?.focus()
+        })
       },
     })
     b.append(card.el)
@@ -127,7 +133,7 @@ export function initCheckoutFlow(
       return
     }
     confirmed.add(b)
-    update(true)
+    morph(() => update(true))
     onAnswer?.()
   }
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { ArrowRightIcon, MailIcon, UserIcon } from '../components/icons'
 import AddressLookup from '../components/shop/AddressLookup'
@@ -115,20 +116,27 @@ export default function Checkout() {
     target?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per answer
   }, [answered])
+  // A block folding into its card, or opening again, morphs in place (AddressLookup.css); without view
+  // transitions it switches in one frame.
+  const morph = (change: () => void) =>
+    document.startViewTransition ? void document.startViewTransition(() => flushSync(change)) : change()
   const confirm = (b: Block) => {
     const errors = form.validate(BLOCK_FIELDS[b] ?? [])
     if (errors.length) return document.getElementById(errors[0].id)?.focus()
-    setConfirmed((c) => new Set(c).add(b))
-    setAnswered((n) => n + 1)
-  }
-  const reopen = (b: Block) => {
-    setConfirmed((c) => {
-      const next = new Set(c)
-      next.delete(b)
-      return next
+    morph(() => {
+      setConfirmed((c) => new Set(c).add(b))
+      setAnswered((n) => n + 1)
     })
-    setAnswered((n) => n + 1)
   }
+  const reopen = (b: Block) =>
+    morph(() => {
+      setConfirmed((c) => {
+        const next = new Set(c)
+        next.delete(b)
+        return next
+      })
+      setAnswered((n) => n + 1)
+    })
 
   // Once the order is placed the cart is cleared; don't bounce to /panier then.
   if (!cart.items.length && !placed) return <Navigate to="/panier" replace />

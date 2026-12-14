@@ -360,9 +360,66 @@
   }
 }
 
+/*
+ * A block folding into its recap card (or "Modifier" opening it) morphs in place: a view transition eases
+ * its height between the fields and the card while the two crossfade, pinned to the block's top. Browsers
+ * without view transitions switch in one frame, as before.
+ */
+.flow__block[data-block='names'] {
+  view-transition-name: flow-names;
+}
+
+.flow__block[data-block='contact'] {
+  view-transition-name: flow-contact;
+}
+
+.flow__block[data-block='billing'] {
+  view-transition-name: flow-billing;
+}
+
+.flow__block[data-block='delivery'] {
+  view-transition-name: flow-delivery;
+}
+
+::view-transition-group(flow-names),
+::view-transition-group(flow-contact),
+::view-transition-group(flow-billing),
+::view-transition-group(flow-delivery) {
+  overflow: clip;
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(flow-names),
+::view-transition-new(flow-names),
+::view-transition-old(flow-contact),
+::view-transition-new(flow-contact),
+::view-transition-old(flow-billing),
+::view-transition-new(flow-billing),
+::view-transition-old(flow-delivery),
+::view-transition-new(flow-delivery) {
+  height: auto;
+  object-fit: none;
+  object-position: 50% 0;
+  animation-duration: var(--dur-base);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flow__block--enter {
     animation-name: flow-fade;
+  }
+
+  /* No travel: the block takes its new size at once and only the crossfade stays. */
+  ::view-transition-group(flow-names),
+  ::view-transition-group(flow-contact),
+  ::view-transition-group(flow-billing),
+  ::view-transition-group(flow-delivery) {
+    animation: none;
   }
 
   @keyframes flow-fade {
