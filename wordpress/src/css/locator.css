@@ -241,7 +241,16 @@
   background: var(--gradient-chip);
   color: var(--color-on-chip);
   box-shadow: 0 2px 6px var(--card-shadow-far); /* taste-skill-ignore: lifts the pin off the tiles */
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
+}
+
+/* Press: on the pin inside Leaflet's marker (which owns the marker's own transform), and through
+   `scale`, so it composes with the selected pin's 1.15. */
+.leaflet-marker-icon:active .store-pin {
+  scale: 0.92;
+  transition-duration: var(--dur-press);
 }
 
 .store-pin--active {
@@ -328,5 +337,9 @@
 @media (prefers-reduced-motion: reduce) {
   .store-pin {
     transition: none;
+  }
+
+  .leaflet-marker-icon:active .store-pin {
+    scale: none;
   }
 }
