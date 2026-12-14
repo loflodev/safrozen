@@ -29,9 +29,15 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.recipes__all:hover svg,
 .recipes__all:focus-visible svg {
   transform: translateX(4px);
+}
+
+/* Mouse only: after a tap on a touch screen :hover sticks, and the arrow would stay nudged. */
+@media (hover: hover) {
+  .recipes__all:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .recipes__list {
@@ -253,6 +259,15 @@
 
 /* Fades only. */
 @media (prefers-reduced-motion: reduce) {
+  .recipes__all svg {
+    transition: none;
+  }
+
+  .recipes__all:hover svg,
+  .recipes__all:focus-visible svg {
+    transform: none;
+  }
+
   .recipe__tile {
     transition: opacity var(--dur-slow) var(--ease-out) var(--delay);
   }

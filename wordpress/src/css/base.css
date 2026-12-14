@@ -187,9 +187,15 @@ img {
   opacity: 1;
 }
 
-.btn-chip:hover svg,
 .btn-chip:focus-visible svg {
   transform: translateX(4px);
+}
+
+/* Mouse only: after a tap on a touch screen :hover sticks, and the arrow would stay nudged. */
+@media (hover: hover) {
+  .btn-chip:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .btn-chip:active {

@@ -361,9 +361,15 @@
   opacity: 1;
 }
 
-.hero__cta:hover svg,
 .hero__cta:focus-visible svg {
   transform: translateX(4px);
+}
+
+/* Mouse only: after a tap on a touch screen :hover sticks, and the arrow would stay nudged. */
+@media (hover: hover) {
+  .hero__cta:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .hero__cta:active {

@@ -175,9 +175,15 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.checkout__place:hover::after,
 .checkout__place:focus-visible::after {
   transform: translateX(4px);
+}
+
+/* Mouse only: after a tap on a touch screen :hover sticks, and the arrow would stay nudged. */
+@media (hover: hover) {
+  .checkout__place:hover::after {
+    transform: translateX(4px);
+  }
 }
 
 .checkout__place[aria-disabled='true'] {
@@ -219,5 +225,10 @@
 @media (prefers-reduced-motion: reduce) {
   .checkout__place::after {
     transition: none;
+  }
+
+  .checkout__place:hover::after,
+  .checkout__place:focus-visible::after {
+    transform: none;
   }
 }
