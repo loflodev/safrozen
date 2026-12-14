@@ -137,10 +137,13 @@ foreach ( $descriptions as $type => $items ) {
 	foreach ( $items as $slug => $text ) {
 		$post = get_page_by_path( $slug, OBJECT, $type );
 		// The products' slugs carry the brand on some sites ("legim-express-au-lalo") and the 6-pack is
-		// "legim-express-la-boite-essentielle" outside staging.
+		// "legim-express-la-boite-essentielle" or, on staging and production, "legim-expres-la-boite-essentielle".
 		if ( ! $post && 'product' === $type ) {
-			$other = array( 'pack-decouverte' => 'legim-express-la-boite-essentielle' )[ $slug ] ?? str_replace( 'legim-', 'legim-express-', $slug );
-			$post  = get_page_by_path( $other, OBJECT, $type );
+			$others = array( 'pack-decouverte' => array( 'legim-express-la-boite-essentielle', 'legim-expres-la-boite-essentielle' ) )[ $slug ]
+				?? array( str_replace( 'legim-', 'legim-express-', $slug ) );
+			foreach ( $others as $other ) {
+				$post = $post ?: get_page_by_path( $other, OBJECT, $type );
+			}
 		}
 		if ( ! $post ) {
 			WP_CLI::warning( "$type $slug not found" );
@@ -158,7 +161,7 @@ $product_shares = array(
 	'og-aubergine.jpg'         => array( array( 'legim-express-a-l-aubergine', 'legim-a-l-aubergine' ), 'Legim Express à l’Aubergine, la boîte sur son fond lilas.' ),
 	'og-chayotte.jpg'          => array( array( 'legim-express-a-la-chayotte', 'legim-a-la-chayotte' ), 'Legim Express à la Chayotte, la boîte sur son fond doré.' ),
 	'og-trio.jpg'              => array( array( 'legim-express-trio-economique' ), 'Le Trio Économique : trois boîtes Legim Express.' ),
-	'og-boite-essentielle.jpg' => array( array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ), 'La Boîte Essentielle : six boîtes Legim Express.' ),
+	'og-boite-essentielle.jpg' => array( array( 'legim-express-la-boite-essentielle', 'legim-expres-la-boite-essentielle', 'pack-decouverte' ), 'La Boîte Essentielle : six boîtes Legim Express.' ),
 );
 foreach ( $product_shares as $file => [ $slugs, $alt ] ) {
 	$post = null;
@@ -179,7 +182,7 @@ foreach ( $product_shares as $file => [ $slugs, $alt ] ) {
 // (77 chars; Google cuts near 60) and would read with two dashes: they get their own title.
 $pack_titles = array(
 	'Trio Économique Legim Express %sep% 3 boîtes au choix'      => array( 'legim-express-trio-economique' ),
-	'La Boîte Essentielle Legim Express %sep% 6 boîtes au choix' => array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ),
+	'La Boîte Essentielle Legim Express %sep% 6 boîtes au choix' => array( 'legim-express-la-boite-essentielle', 'legim-expres-la-boite-essentielle', 'pack-decouverte' ),
 );
 foreach ( $pack_titles as $title => $slugs ) {
 	$post = null;

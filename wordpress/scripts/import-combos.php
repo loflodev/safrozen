@@ -24,10 +24,11 @@ foreach ( array( 'au-lalo', 'a-l-aubergine', 'a-la-chayotte' ) as $name ) {
 	$flavours[] = $post->ID;
 }
 
-// Each pack by its slugs on the different sites (the 6-pack is "pack-decouverte" on staging).
+// Each pack by its slugs on the different sites (the 6-pack is "legim-expres-la-boite-essentielle", one "s", on
+// staging and production, "pack-decouverte" on older copies).
 $combos = array(
 	3 => array( 'legim-express-trio-economique' ),
-	6 => array( 'legim-express-la-boite-essentielle', 'pack-decouverte' ), // La Boîte Essentielle (Pack 6)
+	6 => array( 'legim-express-la-boite-essentielle', 'legim-expres-la-boite-essentielle', 'pack-decouverte' ), // La Boîte Essentielle (Pack 6)
 );
 foreach ( $combos as $size => $slugs ) {
 	$post = null;
