@@ -345,6 +345,30 @@
   transform: rotate(45deg);
 }
 
+/*
+ * The answer opens and closes by easing its height (where ::details-content and interpolate-size exist;
+ * elsewhere it snaps, as before). content-visibility flips discretely at the end, so it's still found by
+ * find-in-page and read when open.
+ */
+.info__faq details {
+  interpolate-size: allow-keywords;
+}
+
+.info__faq details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    content-visibility var(--dur-base) allow-discrete;
+}
+
+.info__faq details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
 .info__faq p {
   max-width: 68ch;
   margin: 0;
@@ -356,5 +380,12 @@
   .info__toc a,
   .info__faq summary::after {
     transition: none;
+  }
+
+  /* The answer fades in place, without the height travel. */
+  .info__faq details::details-content {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      content-visibility var(--dur-base) allow-discrete;
   }
 }
