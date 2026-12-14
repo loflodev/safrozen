@@ -72,11 +72,26 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
 
 .address-search__option:hover,
 .address-search__option[aria-selected='true'] {
   background: var(--color-hover);
+}
+
+/* The press shows on touch-down (pointerdown highlights too), before the pick's look-up answers. */
+.address-search__option:active {
+  scale: 0.98;
+  transition-duration: var(--dur-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .address-search__option:active {
+    scale: none;
+  }
 }
 
 .address-search__main {

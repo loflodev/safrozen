@@ -320,8 +320,13 @@ export function initAddressLookup(group: HTMLElement, { onChange, onMode, valida
     }
   })
 
-  // A press on a suggestion keeps focus in the field (no blur check, no flicker) until it is picked.
-  list.addEventListener('pointerdown', (e) => e.preventDefault())
+  // A press on a suggestion keeps focus in the field (no blur check, no flicker) until it is picked, and
+  // highlights it at once: on a phone the release waits on a network look-up.
+  list.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    const option = (e.target as HTMLElement).closest('[role="option"]')
+    if (option) highlight([...list.children].indexOf(option))
+  })
   list.addEventListener('click', (e) => {
     const option = (e.target as HTMLElement).closest('[role="option"]')
     const i = option ? [...list.children].indexOf(option) : -1

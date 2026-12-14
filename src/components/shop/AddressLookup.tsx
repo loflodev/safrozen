@@ -231,7 +231,11 @@ export default function AddressLookup({
               className="address-search__option"
               role="option"
               aria-selected={i === active}
-              onPointerDown={(e) => e.preventDefault()}
+              onPointerDown={(e) => {
+                // Keep focus in the field, and highlight at once: the release waits on a look-up.
+                e.preventDefault()
+                setActive(i)
+              }}
               onClick={() => pick(h)}
             >
               <span className="address-search__main">{h.address1}</span>
