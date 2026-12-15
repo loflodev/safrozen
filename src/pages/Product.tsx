@@ -197,7 +197,7 @@ function Product({ slug }: { slug: string }) {
           <p className="product__delivery tint">
             <TruckIcon />
             <span>
-              Livraison offerte dès 60 $ dans le Grand Montréal.{' '}
+              Livraison offerte dès 20 $ dans le Grand Montréal.{' '}
               <Link className="link" to="/livraison">
                 Délais et zones
               </Link>

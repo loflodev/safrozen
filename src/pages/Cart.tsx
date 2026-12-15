@@ -146,7 +146,7 @@ export default function Cart() {
               Passer la commande
               <ArrowRightIcon />
             </Link>
-            <p className="field__help cart__reassure">Paiement sécurisé · Livraison offerte dès 60 $</p>
+            <p className="field__help cart__reassure">Paiement sécurisé · Livraison offerte dès 20 $</p>
           </OrderSummary>
         </div>
       </div>

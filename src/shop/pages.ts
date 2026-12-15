@@ -13,7 +13,8 @@ type InfoPage = {
   sections: { heading?: string; body: InfoBlock[] }[]
 }
 
-const INFO_PAGES: InfoPage[] = [
+// Exported for wordpress/scripts/export-info-pages.mjs (pnpm wp:pages).
+export const INFO_PAGES: InfoPage[] = [
   {
     slug: 'notre-histoire',
     title: 'Notre Histoire',
@@ -66,7 +67,7 @@ const INFO_PAGES: InfoPage[] = [
       {
         heading: 'Frais',
         body: [
-          'Livraison standard : 7,99 $, offerte dès 60 $ d’achat.',
+          'Livraison standard : 6,99 $, offerte dès 20 $ d’achat.',
           'Livraison express : 12,99 $. Cueillette (Québec, H1L 3A9) : gratuite.',
         ],
       },

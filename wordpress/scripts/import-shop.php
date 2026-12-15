@@ -92,9 +92,9 @@ $pickup = array(
 	'tax_status' => 'none',
 );
 $delivery = array(
-	array( 'flat_rate', array( 'title' => 'Livraison standard', 'cost' => '7.99', 'tax_status' => 'taxable' ) ),
+	array( 'flat_rate', array( 'title' => 'Livraison standard', 'cost' => '6.99', 'tax_status' => 'taxable' ) ),
 	// Same title as the paid one: inc/checkout.php drops the paid rate once this one applies.
-	array( 'free_shipping', array( 'title' => 'Livraison standard', 'requires' => 'min_amount', 'min_amount' => '60', 'ignore_discounts' => 'no' ) ),
+	array( 'free_shipping', array( 'title' => 'Livraison standard', 'requires' => 'min_amount', 'min_amount' => '20', 'ignore_discounts' => 'no' ) ),
 	array( 'flat_rate', array( 'title' => 'Livraison express', 'cost' => '12.99', 'tax_status' => 'taxable' ) ),
 	array( 'local_pickup', $pickup ),
 );

@@ -183,7 +183,7 @@ export const fieldVars = (item: Pick<CatalogItem, 'field' | 'line'>) =>
 // TODO: delivery methods and fees until the store's shipping zones exist.
 export type DeliveryMethod = { id: string; label: string; detail: string; price: number; freeFrom?: number }
 export const DELIVERY: DeliveryMethod[] = [
-  { id: 'standard', label: 'Livraison standard', detail: 'Grand Montréal, en 2 à 3 jours ouvrables', price: 799, freeFrom: 6000 },
+  { id: 'standard', label: 'Livraison standard', detail: 'Grand Montréal, en 2 à 3 jours ouvrables', price: 699, freeFrom: 2000 },
   { id: 'express', label: 'Livraison express', detail: 'Le lendemain, commandé avant 14 h', price: 1299 },
   { id: 'pickup', label: 'Cueillette', detail: 'Québec, H1L 3A9, dès le lendemain', price: 0 },
 ]
